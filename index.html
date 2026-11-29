@@ -1404,6 +1404,8 @@
                     <span id="activeRoleBadge" class="role-badge role-ADMIN">مسؤول عام</span>
                 </div>
 
+                <span id="cloudSyncBadge" class="status-pill status-ok" title="حالة الاتصال بقاعدة بيانات Firebase">Firebase: جاهز</span>
+
                 <div class="icon-only-group">
                     <div class="notif-wrapper">
                         <button id="bellBtn" type="button" class="icon-btn" onclick="toggleNotifications(event)" title="تنبيهات نفاذ المواد والكميات (3 أو أقل)">
@@ -2356,14 +2358,17 @@
                 safeStorageSet(STORAGE_KEYS.WAREHOUSES, JSON.stringify(state.warehouses));
                 updateNotificationsUI();
                 renderWarehouseTabs();
+                scheduleCloudPush();
             }
 
             function saveAudits() {
                 safeStorageSet(STORAGE_KEYS.AUDITS, JSON.stringify(state.audits));
+                scheduleCloudPush();
             }
 
             function saveStaff() {
                 safeStorageSet(STORAGE_KEYS.STAFF, JSON.stringify(state.staff));
+                scheduleCloudPush();
             }
 
             function saveVehiclesList() {
@@ -2375,6 +2380,7 @@
                 if (state.activeSubTab === 'vehicles') {
                     renderVehiclesView();
                 }
+                scheduleCloudPush();
             }
 
             function getTodayIso() {
@@ -2482,10 +2488,115 @@
                 document.getElementById('staffModal').classList.add('hidden');
             };
 
+            function setCloudBadge(text, mode = 'ok') {
+                const badge = document.getElementById('cloudSyncBadge');
+                if (!badge) return;
+                badge.textContent = text;
+                badge.className = `status-pill ${mode === 'err' ? 'status-out' : (mode === 'warn' ? 'status-low' : 'status-ok')}`;
+            }
+
+            function scheduleCloudPush() {
+                if (typeof window.pushWarehouseDataToFirebase === 'function') {
+                    window.pushWarehouseDataToFirebase({
+                        warehouses: state.warehouses,
+                        audits: state.audits,
+                        staff: state.staff,
+                        managerName: state.managerName,
+                        vehicleCards: state.vehicleCards,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
+            }
+
+            window.applyRemoteFirebasePayload = function (remoteData) {
+                if (!remoteData || typeof remoteData !== 'object') return;
+                let changed = false;
+
+                if (remoteData.warehouses && typeof remoteData.warehouses === 'object') {
+                    const clean = createEmptyWarehouses();
+                    WAREHOUSES.forEach(w => {
+                        if (Array.isArray(remoteData.warehouses[w.id])) {
+                            clean[w.id] = remoteData.warehouses[w.id].map(m => ({
+                                id: String(m.id || ('mat-' + Math.random().toString(36).slice(2, 9))),
+                                name: String(m.name || 'مادة بدون اسم'),
+                                code: String(m.code || ''),
+                                unit: String(m.unit || 'قطعة'),
+                                openingBalance: roundNum(m.openingBalance),
+                                transactions: Array.isArray(m.transactions)
+                                    ? m.transactions.map(normalizeTransaction)
+                                    : []
+                            }));
+                        }
+                    });
+                    state.warehouses = clean;
+                    safeStorageSet(STORAGE_KEYS.WAREHOUSES, JSON.stringify(state.warehouses));
+                    changed = true;
+                }
+
+                if (remoteData.audits && typeof remoteData.audits === 'object') {
+                    state.audits = remoteData.audits;
+                    safeStorageSet(STORAGE_KEYS.AUDITS, JSON.stringify(state.audits));
+                    changed = true;
+                }
+
+                if (remoteData.staff && Array.isArray(remoteData.staff.members) && remoteData.staff.members.length > 0) {
+                    const activeMembers = remoteData.staff.members.filter(m => m.active !== false);
+                    const validActiveId = activeMembers.some(m => m.id === remoteData.staff.activeId)
+                        ? remoteData.staff.activeId
+                        : (activeMembers[0]?.id || remoteData.staff.members[0].id);
+                    state.staff = {
+                        activeId: validActiveId,
+                        members: remoteData.staff.members.map(m => ({
+                            id: String(m.id),
+                            name: String(m.name || 'موظف'),
+                            role: ['VIEW', 'ADD', 'ADMIN'].includes(m.role) ? m.role : 'VIEW',
+                            active: m.active !== false
+                        }))
+                    };
+                    safeStorageSet(STORAGE_KEYS.STAFF, JSON.stringify(state.staff));
+                    renderStaffSwitcher();
+                    changed = true;
+                }
+
+                if (typeof remoteData.managerName === 'string') {
+                    state.managerName = remoteData.managerName;
+                    safeStorageSet(STORAGE_KEYS.MANAGER, state.managerName);
+                    syncManagerPrintLabels();
+                    changed = true;
+                }
+
+                if (Array.isArray(remoteData.vehicleCards)) {
+                    state.vehicleCards = remoteData.vehicleCards
+                        .map((c, idx) => ({
+                            id: String(c.id || ('veh-' + idx + '-' + Math.random().toString(36).slice(2, 7))),
+                            name: String(c.name || '').trim(),
+                            plate: String(c.plate || '').trim(),
+                            type: String(c.type || '').trim(),
+                            notes: String(c.notes || '').trim()
+                        }))
+                        .filter(c => c.name);
+                    state.vehiclesList = state.vehicleCards.map(c => c.name);
+                    safeStorageSet(STORAGE_KEYS.VEHICLE_CARDS, JSON.stringify(state.vehicleCards));
+                    safeStorageSet(STORAGE_KEYS.VEHICLES, JSON.stringify(state.vehiclesList));
+                    renderMachineryDropdown();
+                    renderSettingsMachineryChips();
+                    changed = true;
+                }
+
+                if (changed) {
+                    renderWarehouseTabs();
+                    updateNotificationsUI();
+                    refreshActiveView();
+                }
+            };
+
+            window.setCloudSyncBadge = setCloudBadge;
+
             window.saveManagerPrintName = function () {
                 state.managerName = document.getElementById('mgrNameInput').value.trim();
                 safeStorageSet(STORAGE_KEYS.MANAGER, state.managerName);
                 syncManagerPrintLabels();
+                scheduleCloudPush();
                 showToast('تم حفظ اسم مسؤول المخازن لأوراق الطباعة');
             };
 
@@ -4213,6 +4324,110 @@
                 document.addEventListener('DOMContentLoaded', bootApp);
             } else {
                 bootApp();
+            }
+        })();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getDatabase,
+            ref,
+            get,
+            set,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-I0UfVFR1f_z_zvIhC4ttlw22FkEfwSo",
+            authDomain: "storge-79718.firebaseapp.com",
+            databaseURL: "https://storge-79718-default-rtdb.firebaseio.com",
+            projectId: "storge-79718",
+            storageBucket: "storge-79718.firebasestorage.app",
+            messagingSenderId: "899128332346",
+            appId: "1:899128332346:web:d5c55b3bd28776afa36503",
+            measurementId: "G-BTFWF91HJ2"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try {
+            if (location.protocol !== "file:") {
+                getAnalytics(app);
+            }
+        } catch (_analyticsErr) {
+            // Analytics optional in restricted environments
+        }
+
+        const db = getDatabase(app);
+        const warehouseRootRef = ref(db, "warehouse_system");
+
+        let isApplyingRemote = false;
+        let lastSentJson = "";
+
+        window.pushWarehouseDataToFirebase = async function (payload) {
+            if (isApplyingRemote) return;
+            try {
+                const serialized = JSON.stringify(payload);
+                if (serialized === lastSentJson) return;
+                window.setCloudSyncBadge?.("Firebase: جاري الحفظ...", "warn");
+                await set(warehouseRootRef, payload);
+                lastSentJson = serialized;
+                window.setCloudSyncBadge?.("Firebase: متصل", "ok");
+            } catch (err) {
+                console.error("خطأ أثناء الحفظ في Firebase Realtime Database:", err);
+                window.setCloudSyncBadge?.("Firebase: خطأ حفظ", "err");
+            }
+        };
+
+        window.fetchWarehouseDataFromFirebase = async function () {
+            try {
+                window.setCloudSyncBadge?.("Firebase: جاري الجلب...", "warn");
+                const snapshot = await get(warehouseRootRef);
+                if (snapshot.exists()) {
+                    window.setCloudSyncBadge?.("Firebase: متصل", "ok");
+                    return snapshot.val();
+                }
+                window.setCloudSyncBadge?.("Firebase: متصل", "ok");
+                return null;
+            } catch (err) {
+                console.error("خطأ أثناء جلب البيانات من Firebase:", err);
+                window.setCloudSyncBadge?.("Firebase: غير متصل", "err");
+                return null;
+            }
+        };
+
+        onValue(
+            warehouseRootRef,
+            (snapshot) => {
+                window.setCloudSyncBadge?.("Firebase: متصل", "ok");
+                if (!snapshot.exists()) return;
+                const val = snapshot.val();
+                const remoteSerialized = JSON.stringify(val);
+                if (remoteSerialized === lastSentJson) return;
+
+                isApplyingRemote = true;
+                try {
+                    window.applyRemoteFirebasePayload?.(val);
+                } finally {
+                    isApplyingRemote = false;
+                }
+            },
+            (err) => {
+                console.error("خطأ في الاستماع اللحظي لـ Firebase:", err);
+                window.setCloudSyncBadge?.("Firebase: تحقق من القواعد", "err");
+            }
+        );
+
+        (async function initCloudSync() {
+            const remote = await window.fetchWarehouseDataFromFirebase();
+            if (remote) {
+                isApplyingRemote = true;
+                try {
+                    window.applyRemoteFirebasePayload?.(remote);
+                } finally {
+                    isApplyingRemote = false;
+                }
             }
         })();
     </script>
