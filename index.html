@@ -191,7 +191,6 @@
             border-color: rgba(245, 158, 11, 0.35);
         }
 
-        /* Icon-only Bell & Gear buttons (No text beside them) */
         .icon-only-group {
             display: flex;
             align-items: center;
@@ -251,7 +250,6 @@
             border-color: rgba(244, 63, 94, 0.6) !important;
         }
 
-        /* Notification Dropdown */
         .notif-wrapper {
             position: relative;
         }
@@ -305,7 +303,7 @@
         }
 
         /* =====================================================================
-           MAIN CONTAINER & 5 INDEPENDENT WAREHOUSE TABS
+           MAIN CONTAINER & UNIFIED 6-TAB BAR (5 WAREHOUSES + VEHICLES)
            ===================================================================== */
         .main-container {
             max-width: 1380px;
@@ -315,12 +313,12 @@
 
         .warehouses-bar {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 10px;
             margin-bottom: 18px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 1120px) {
             .warehouses-bar {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
@@ -360,6 +358,18 @@
             box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.35);
         }
 
+        .wh-tab.vehicles-nav-tab.active {
+            background: var(--sky-soft);
+            border-color: var(--sky);
+            color: var(--sky);
+            box-shadow: 0 6px 18px -6px rgba(56, 189, 248, 0.35);
+        }
+
+        .wh-tab.vehicles-nav-tab.active .wh-count-pill {
+            background: var(--sky);
+            color: #082f49;
+        }
+
         .wh-tab-left {
             display: flex;
             align-items: center;
@@ -388,7 +398,6 @@
             color: #090d16;
         }
 
-        /* Sub-navigation Tabs */
         .subtabs-bar {
             display: flex;
             flex-wrap: wrap;
@@ -432,7 +441,7 @@
         }
 
         /* =====================================================================
-           CARDS, BUTTONS, INPUTS & TABLES
+           PANELS, BUTTONS, INPUTS & TABLES
            ===================================================================== */
         .panel {
             background: var(--bg-surface);
@@ -544,6 +553,15 @@
         }
 
         .btn-emerald:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-rose {
+            background: var(--rose);
+            color: #ffffff;
+        }
+
+        .btn-rose:hover:not(:disabled) {
             filter: brightness(1.08);
         }
 
@@ -690,7 +708,7 @@
         }
 
         /* =====================================================================
-           COMPACT MATERIAL DETAILS VIEW (Name Only on Top, No Summary Cards)
+           COMPACT MATERIAL DETAILS VIEW & DYNAMIC MOVEMENT MODAL
            ===================================================================== */
         .details-topbar {
             display: flex;
@@ -728,31 +746,80 @@
             gap: 8px;
         }
 
-        .tx-form-box {
+        .tx-modal-mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border-radius: var(--radius-md);
             background: var(--bg-input);
             border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 14px;
-            margin-bottom: 14px;
+            transition: border-color 0.2s ease;
         }
 
-        .tx-form-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 10px;
-            align-items: end;
+        .tx-modal-mode-bar.mode-in {
+            border-color: rgba(16, 185, 129, 0.45);
         }
 
-        @media (max-width: 960px) {
-            .tx-form-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
+        .tx-modal-mode-bar.mode-out {
+            border-color: rgba(244, 63, 94, 0.45);
         }
 
-        @media (max-width: 520px) {
-            .tx-form-grid {
-                grid-template-columns: 1fr;
-            }
+        .tx-mode-select {
+            width: auto;
+            min-width: 175px;
+            font-size: 13.5px;
+            font-weight: 800;
+            padding: 7px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1.5px solid var(--emerald);
+            color: var(--emerald);
+            cursor: pointer;
+        }
+
+        .tx-mode-select.is-out {
+            border-color: var(--rose);
+            color: #fda4af;
+        }
+
+        .machinery-select-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-mini-add {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-mini-add:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        .inline-quick-box {
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            gap: 6px;
+            align-items: center;
         }
 
         /* =====================================================================
@@ -928,6 +995,176 @@
         .toast-warning { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
         .toast-error   { border-color: rgba(244, 63, 94, 0.6); color: #fda4af; }
 
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .mach-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .mach-chip button {
+            color: #fda4af;
+            font-weight: 900;
+            font-size: 13px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+
+        /* =====================================================================
+           VEHICLES CARDS GRID (كارتات الآليات وسجل مصروفاتها)
+           ===================================================================== */
+
+        .vehicle-selector-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+        }
+
+        .vehicle-selector-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 320px;
+        }
+
+        .vehicle-dropdown-select {
+            width: auto;
+            min-width: 240px;
+            font-weight: 800;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .vehicle-card-title-text {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vehicles-cards-grid.single-vehicle-focus {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .vehicles-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 980px) {
+            .vehicles-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .vehicle-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.18s ease;
+        }
+
+        .vehicle-card:hover {
+            border-color: rgba(245, 158, 11, 0.55);
+        }
+
+        .vehicle-card-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .vehicle-card-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vehicle-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .vehicle-plate-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 11.5px;
+        }
+
+        .vehicle-card-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .v-stat-mini {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .v-stat-mini-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .v-stat-mini-val {
+            font-size: 14px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .vehicle-card-table-wrap {
+            max-height: 270px;
+            overflow-y: auto;
+        }
+
         /* =====================================================================
            A4 PRINT STYLES (Clean White Paper + Warehouse Manager Footer)
            ===================================================================== */
@@ -944,7 +1181,7 @@
             html, body {
                 background: #ffffff !important;
                 color: #000000 !important;
-                font-size: 12pt !important;
+                font-size: 11pt !important;
                 overflow: visible !important;
             }
 
@@ -976,7 +1213,7 @@
 
             .details-material-name {
                 color: #000000 !important;
-                font-size: 16pt !important;
+                font-size: 15pt !important;
             }
 
             .table-wrap {
@@ -1026,6 +1263,66 @@
                 color: #000000;
                 page-break-inside: avoid;
             }
+
+            body.printing-single-vehicle #viewVehicles .panel-header,
+            body.printing-single-vehicle #viewVehicles .toolbar,
+            body.printing-single-vehicle #viewVehicles > .print-footer-sign {
+                display: none !important;
+            }
+
+            body.printing-single-vehicle .vehicles-cards-grid {
+                display: block !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card {
+                display: none !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card {
+                display: block !important;
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-card-head {
+                border-bottom: 2px solid #000000 !important;
+                padding-bottom: 8px !important;
+                margin-bottom: 10px !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-card-title {
+                color: #000000 !important;
+                font-size: 15pt !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-card-meta,
+            body.printing-single-vehicle .vehicle-card.print-target-card .v-stat-mini-label,
+            body.printing-single-vehicle .vehicle-card.print-target-card .v-stat-mini-val {
+                color: #000000 !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-plate-badge {
+                background: #f1f5f9 !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-card-stats {
+                margin-bottom: 12px !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .v-stat-mini {
+                background: #f8fafc !important;
+                border: 1px solid #000000 !important;
+                border-radius: 0 !important;
+            }
+
+            body.printing-single-vehicle .vehicle-card.print-target-card .vehicle-card-table-wrap {
+                max-height: none !important;
+                overflow: visible !important;
+            }
         }
     </style>
 </head>
@@ -1034,6 +1331,9 @@
     <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
         <symbol id="i-warehouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 13h18"/>
+        </symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
         </symbol>
         <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -1093,19 +1393,17 @@
                 </div>
                 <div>
                     <div class="brand-title">نظام إدارة المخازن المتكامل</div>
-                    <div class="brand-subtitle">خمسة أقسام مستقلة • أرصدة افتتاحية وحركات تفصيلية</div>
+                    <div class="brand-subtitle">خمسة أقسام مستقلة • استلام وصرف تفصيلي لكل المخازن</div>
                 </div>
             </div>
 
             <div class="header-controls">
-                <!-- Active Staff Switcher & Role Badge -->
                 <div class="staff-pill">
                     <svg width="15" height="15" style="color: var(--emerald); flex-shrink: 0;"><use href="#i-user"/></svg>
                     <select id="activeStaffSelect" class="staff-select" onchange="handleSwitchStaff(this.value)" title="المستخدم الحالي"></select>
                     <span id="activeRoleBadge" class="role-badge role-ADMIN">مسؤول عام</span>
                 </div>
 
-                <!-- Icon-Only Bell & Gear Group (No text labels beside icons) -->
                 <div class="icon-only-group">
                     <div class="notif-wrapper">
                         <button id="bellBtn" type="button" class="icon-btn" onclick="toggleNotifications(event)" title="تنبيهات نفاذ المواد والكميات (3 أو أقل)">
@@ -1124,7 +1422,7 @@
                         </div>
                     </div>
 
-                    <button id="staffGearBtn" type="button" class="icon-btn" onclick="openStaffModal()" title="إدارة الموظفين والصلاحيات">
+                    <button id="staffGearBtn" type="button" class="icon-btn" onclick="openStaffModal()" title="إدارة الموظفين والآليات والصلاحيات">
                         <svg width="18" height="18"><use href="#i-gear"/></svg>
                     </button>
                 </div>
@@ -1136,10 +1434,8 @@
          MAIN WORKSPACE
          ===================================================================== -->
     <main class="main-container">
-        <!-- 5 Independent Warehouses Switcher -->
-        <nav id="warehousesBar" class="warehouses-bar no-print" aria-label="أقسام المخازن"></nav>
+        <nav id="warehousesBar" class="warehouses-bar no-print" aria-label="أقسام المخازن والآليات"></nav>
 
-        <!-- Sub-Navigation Tabs -->
         <div id="subtabsBar" class="subtabs-bar no-print">
             <div class="subtabs-group">
                 <button id="tabBtnMaterials" type="button" class="subtab-btn active" onclick="switchSubTab('materials')">
@@ -1174,7 +1470,7 @@
                         <span>إدارة مواد</span>
                         <span id="currentWhTitleSpan" style="color: var(--accent);">المخزن العام</span>
                     </h2>
-                    <p class="panel-desc">عرض المواد مع الرصيد الافتتاحي وحركة الوارد والصادر والرصيد الحالي بجانب كل مادة</p>
+                    <p class="panel-desc">عرض المواد مع الرصيد الافتتاحي وحركة الاستلام والصرف والرصيد الحالي بجانب كل مادة</p>
                 </div>
 
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -1211,8 +1507,8 @@
                             <th>الكود</th>
                             <th style="text-align: center;">الوحدة</th>
                             <th style="text-align: center;">الرصيد الافتتاحي</th>
-                            <th style="text-align: center;">إجمالي الوارد</th>
-                            <th style="text-align: center;">إجمالي الصادر</th>
+                            <th style="text-align: center;">إجمالي الاستلام</th>
+                            <th style="text-align: center;">إجمالي الصرف</th>
                             <th style="text-align: center;">الرصيد الحالي</th>
                             <th style="text-align: center;">الحالة</th>
                             <th style="text-align: center;" class="no-print">الإجراءات</th>
@@ -1229,98 +1525,60 @@
         </section>
 
         <!-- =================================================================
-             VIEW 2: COMPACT MATERIAL DETAILS (تفاصيل المادة - الاسم فقط في الأعلى)
+             VIEW 2: MATERIAL DETAILS & TRANSACTIONS (تفاصيل المادة وحركاتها)
              ================================================================= -->
         <section id="viewMaterialDetails" class="panel hidden">
-            <div class="details-topbar">
+            <div class="details-topbar no-print">
                 <div class="details-title-group">
-                    <button type="button" class="btn btn-secondary no-print" onclick="backToMaterialsList()" title="العودة إلى قائمة المواد">
+                    <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12.5px;" onclick="backToMaterialsList()">
                         <svg width="15" height="15"><use href="#i-arrow-right"/></svg>
-                        <span>رجوع</span>
+                        <span>رجوع للمواد</span>
                     </button>
-                    <h2 id="detailMaterialNameOnly" class="details-material-name"></h2>
+                    <div id="detailMaterialNameOnly" class="details-material-name">اسم المادة</div>
                 </div>
 
-                <div class="details-actions no-print">
-                    <button id="detailEditBtn" type="button" class="btn btn-secondary" onclick="editSelectedMaterial()">
+                <div class="details-actions">
+                    <button type="button" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12.5px;" onclick="editSelectedMaterial()">
                         <svg width="14" height="14"><use href="#i-edit"/></svg>
                         <span>تعديل المادة</span>
                     </button>
-                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                    <button type="button" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12.5px;" onclick="printCurrentSection()">
                         <svg width="14" height="14"><use href="#i-print"/></svg>
                         <span>طباعة A4</span>
+                    </button>
+                    <button type="button" class="btn btn-emerald" style="padding: 7px 14px; font-size: 12.5px;" onclick="openTxModal(null)">
+                        <svg width="15" height="15"><use href="#i-plus"/></svg>
+                        <span>تسجيل حركة</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Add Movement Form (وارد / صادر) -->
-            <form id="txForm" class="tx-form-box no-print" onsubmit="handleSaveTransaction(event)">
-                <input type="hidden" id="txEditId">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                    <span id="txFormHeading" style="font-size: 13px; font-weight: 800; color: var(--accent);">تسجيل حركة جديدة (وارد / صادر)</span>
-                    <button id="txCancelEditBtn" type="button" class="hidden" style="font-size: 12px; color: var(--text-muted); text-decoration: underline;" onclick="resetTransactionForm()">إلغاء التعديل</button>
-                </div>
-                <div class="tx-form-grid">
-                    <div>
-                        <label class="field-label">نوع الحركة</label>
-                        <select id="txTypeInput" class="select" required>
-                            <option value="IN">وارد (+)</option>
-                            <option value="OUT">صادر (-)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="field-label">الكمية</label>
-                        <input id="txQtyInput" type="number" step="any" min="0.001" class="input" placeholder="0" required>
-                    </div>
-                    <div>
-                        <label class="field-label">التاريخ</label>
-                        <input id="txDateInput" type="date" class="input" required>
-                    </div>
-                    <div>
-                        <label class="field-label">البيان / المرجع</label>
-                        <input id="txNoteInput" type="text" class="input" placeholder="رقم وصل أو جهة الصرف...">
-                    </div>
-                    <div>
-                        <button id="txSubmitBtn" type="submit" class="btn btn-emerald" style="width: 100%;">
-                            <svg width="15" height="15"><use href="#i-plus"/></svg>
-                            <span>حفظ الحركة</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            <!-- Search & Filter Inside Material Movements -->
             <div class="toolbar no-print">
                 <div class="search-box">
                     <svg width="16" height="16"><use href="#i-search"/></svg>
-                    <input id="txSearchInput" type="text" class="input" placeholder="بحث داخل حركات المادة (البيان أو التاريخ أو الكمية)..." oninput="renderMaterialDetailsView()">
+                    <input id="txSearchInput" type="text" class="input" placeholder="ابحث في الملاحظات أو رقم الوصل أو الآلية أو السعر أو الكمية..." oninput="renderMaterialDetailsView()">
                 </div>
                 <select id="txTypeFilter" class="select filter-select" onchange="renderMaterialDetailsView()">
                     <option value="ALL">جميع الحركات</option>
-                    <option value="IN">حركات الوارد فقط</option>
-                    <option value="OUT">حركات الصادر فقط</option>
+                    <option value="IN">استلام (+)</option>
+                    <option value="OUT">صرف (-)</option>
                 </select>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 12px; color: var(--text-muted);">من:</span>
-                    <input id="txFromDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()">
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 12px; color: var(--text-muted);">إلى:</span>
-                    <input id="txToDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()">
-                </div>
-                <button type="button" class="btn btn-secondary" onclick="resetTxFilters()">مسح الفلاتر</button>
+                <input id="txFromDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()" title="من تاريخ">
+                <input id="txToDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()" title="إلى تاريخ">
+                <button type="button" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;" onclick="resetTxFilters()">تصفير</button>
             </div>
 
-            <!-- Movements Table -->
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th style="width: 48px; text-align: center;">#</th>
+                            <th style="width: 46px; text-align: center;">#</th>
                             <th style="text-align: center;">التاريخ</th>
                             <th style="text-align: center;">نوع الحركة</th>
                             <th style="text-align: center;">الكمية</th>
-                            <th>البيان / الملاحظات</th>
+                            <th style="text-align: center;">رقم الوصل</th>
+                            <th style="text-align: center;">السعر / الآلية</th>
+                            <th>الملاحظات</th>
                             <th style="text-align: center;">الرصيد التراكمي</th>
                             <th style="text-align: center;" class="no-print">إجراءات</th>
                         </tr>
@@ -1440,7 +1698,7 @@
             <div class="panel-header no-print">
                 <div>
                     <h2 class="panel-title">التقارير المخزنية</h2>
-                    <p class="panel-desc">تقارير حركة المخزن، المواد النافذة والتي على وشك النفاذ (3 أو أقل)، وملخص الأرصدة</p>
+                    <p class="panel-desc">تقارير حركة المخزن (استلام / صرف)، المواد النافذة والتي على وشك النفاذ (3 أو أقل)، وملخص الأرصدة</p>
                 </div>
 
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -1459,7 +1717,7 @@
                 <select id="reportTypeSelect" class="select filter-select" style="min-width: 220px;" onchange="renderReports()">
                     <option value="balances">تقرير ملخص الأرصدة</option>
                     <option value="low_out">تقرير المواد النافذة وعلى وشك النفاذ (≤ 3)</option>
-                    <option value="movements">تقرير حركة الوارد والصادر</option>
+                    <option value="movements">تقرير حركة الاستلام والصرف</option>
                 </select>
                 <select id="reportScopeSelect" class="select filter-select" onchange="renderReports()">
                     <option value="current">المخزن النشط حالياً</option>
@@ -1473,6 +1731,76 @@
                     <tbody id="reportTbody"></tbody>
                 </table>
             </div>
+
+            <div class="print-only print-footer-sign">
+                <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
+                <div>التوقيع والختم: ..................................................</div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 5: VEHICLES CARDS & CONSUMPTION LEDGER (تبويب الآليات)
+             ================================================================= -->
+        <section id="viewVehicles" class="panel hidden">
+            <div class="print-only print-header-box">
+                <div style="font-size: 16pt; font-weight: 800;">سجل الآليات وحركات الصرف من جميع المخازن</div>
+                <div style="font-size: 11pt; margin-top: 4px;">
+                    تاريخ الطباعة: <strong id="printAllVehiclesDate"></strong>
+                </div>
+            </div>
+
+            <div class="panel-header no-print">
+                <div>
+                    <h2 class="panel-title">
+                        <svg width="18" height="18" style="color: var(--accent);"><use href="#i-truck"/></svg>
+                        <span>إدارة الآليات وسجل مصروفاتها من جميع المخازن</span>
+                    </h2>
+                    <p class="panel-desc">كارت مستقل لكل آلية يعرض تلقائياً كافة المواد المصروفة لها من جميع المخازن الخمسة مع إمكانية طباعة كل كارت بشكل مستقل</p>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                        <svg width="15" height="15"><use href="#i-print"/></svg>
+                        <span>طباعة الكل A4</span>
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="openVehicleCardModal(null)">
+                        <svg width="15" height="15"><use href="#i-plus"/></svg>
+                        <span>إضافة كارت آلية</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="vehicle-selector-bar no-print">
+                <div class="vehicle-selector-group">
+                    <label for="vehicleCardDropdown" style="font-size: 13px; font-weight: 800; color: var(--sky); white-space: nowrap;">
+                        اختر آلية لعرض مصروفاتها:
+                    </label>
+                    <select id="vehicleCardDropdown" class="select vehicle-dropdown-select" onchange="handleVehicleDropdownChange(this.value)">
+                        <option value="ALL">جميع كارتات الآليات</option>
+                    </select>
+                    <button id="showAllVehiclesBtn" type="button" class="btn btn-secondary hidden" style="padding: 7px 12px; font-size: 12px;" onclick="handleVehicleDropdownChange('ALL')">
+                        عرض كل الكارتات
+                    </button>
+                </div>
+                <span id="vehicleSelectedSummaryPill" class="status-pill status-ok">عرض الكل</span>
+            </div>
+
+            <div class="toolbar no-print">
+                <div class="search-box">
+                    <svg width="16" height="16"><use href="#i-search"/></svg>
+                    <input id="vehicleSearchInput" type="text" class="input" placeholder="ابحث باسم الآلية أو رقم اللوحة أو النوع أو اسم مادة مصروفة..." oninput="renderVehiclesView()">
+                </div>
+                <select id="vehicleWhFilter" class="select filter-select" onchange="renderVehiclesView()">
+                    <option value="ALL">جميع المخازن الخمسة</option>
+                    <option value="general">المخزن العام</option>
+                    <option value="machinery">مخزن الآليات</option>
+                    <option value="pumps">مخزن المضخات</option>
+                    <option value="oils">مخزن الزيوت</option>
+                    <option value="plants">مخزن المعامل</option>
+                </select>
+            </div>
+
+            <div id="vehiclesCardsGrid" class="vehicles-cards-grid"></div>
 
             <div class="print-only print-footer-sign">
                 <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
@@ -1521,21 +1849,99 @@
     </div>
 
     <!-- =====================================================================
-         MODAL 2: STAFF & PERMISSIONS SETTINGS (إدارة الموظفين والصلاحيات)
+         MODAL 1B: ADD / EDIT TRANSACTION MODAL (txModal - موحدة لكل المخازن الخمسة)
+         ================================================================= -->
+    <div id="txModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeTxModal()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span id="txModalTitle" class="modal-title" style="color: var(--emerald);">تسجيل حركة جديدة</span>
+                <button type="button" onclick="closeTxModal()" title="إغلاق">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <form id="txForm" class="modal-body" onsubmit="handleSaveTransaction(event)">
+                <input type="hidden" id="txEditId">
+
+                <div id="txModalModeBar" class="tx-modal-mode-bar mode-in">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label for="txTypeInput" style="font-size: 13px; font-weight: 800; color: var(--text-secondary);">نوع الحركة:</label>
+                        <select id="txTypeInput" class="select tx-mode-select" onchange="handleTxTypeChange(this.value)" required>
+                            <option value="IN">استلام (وارد +)</option>
+                            <option value="OUT">صرف (صادر -)</option>
+                        </select>
+                    </div>
+                    <span id="txWhIndicatorBadge" class="status-pill status-ok" style="font-size: 11.5px;">المخزن العام</span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label" for="txDateInput">التاريخ *</label>
+                        <input id="txDateInput" type="date" class="input" required>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="txQtyInput">الكمية *</label>
+                        <input id="txQtyInput" type="number" step="any" min="0.001" class="input" placeholder="0" required>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label" for="txReceiptInput">رقم الوصل</label>
+                        <input id="txReceiptInput" type="text" class="input mono" placeholder="مثال: 1045">
+                    </div>
+
+                    <div id="txPriceFieldGroup" class="field-group">
+                        <label class="field-label" for="txPriceInput">السعر</label>
+                        <input id="txPriceInput" type="number" step="any" min="0" class="input" placeholder="0">
+                    </div>
+
+                    <div id="txMachineryFieldGroup" class="field-group hidden">
+                        <label class="field-label" for="txMachinerySelect">إلى أي آلية *</label>
+                        <div class="machinery-select-row">
+                            <select id="txMachinerySelect" class="select"></select>
+                            <button type="button" class="btn-mini-add" onclick="toggleQuickVehicleInline(true)" title="إضافة آلية جديدة">
+                                <svg width="16" height="16"><use href="#i-plus"/></svg>
+                            </button>
+                        </div>
+                        <div id="quickVehicleInlineBox" class="inline-quick-box hidden">
+                            <input id="quickVehicleInlineInput" type="text" class="input" style="padding: 6px 10px; font-size: 12.5px;" placeholder="اسم أو رقم الآلية الجديدة..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickVehicleInline();}">
+                            <button type="button" class="btn btn-primary" style="padding: 6px 10px; font-size: 12px;" onclick="saveQuickVehicleInline()">إضافة</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 6px 8px; font-size: 12px;" onclick="toggleQuickVehicleInline(false)">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="txNoteInput">الملاحظات</label>
+                    <textarea id="txNoteInput" rows="2" class="textarea" placeholder="أدخل أي ملاحظات إضافية..."></textarea>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" onclick="closeTxModal()">إلغاء</button>
+                    <button id="txSubmitBtn" type="submit" class="btn btn-emerald">
+                        <svg width="15" height="15"><use href="#i-plus"/></svg>
+                        <span id="txSubmitLabel">حفظ الحركة</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: STAFF, VEHICLES & SETTINGS (إدارة الموظفين والآليات وتذييل الطباعة)
          ================================================================= -->
     <div id="staffModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeStaffModal()">
         <div class="modal-card modal-card-lg">
             <div class="modal-head">
                 <span class="modal-title">
                     <svg width="17" height="17" style="color: var(--accent);"><use href="#i-gear"/></svg>
-                    <span>إدارة الموظفين والصلاحيات وتذييل الطباعة</span>
+                    <span>إعدادات النظام (الموظفون • قائمة الآليات • تذييل الطباعة)</span>
                 </span>
                 <button type="button" onclick="closeStaffModal()" title="إغلاق">
                     <svg width="18" height="18"><use href="#i-close"/></svg>
                 </button>
             </div>
             <div class="modal-body">
-                <!-- Warehouse Manager Name for Print Footer -->
                 <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 16px;">
                     <label class="field-label" style="color: var(--accent);">اسم مسؤول المخازن (يظهر في نهاية كل ورقة طباعة A4)</label>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1544,7 +1950,15 @@
                     </div>
                 </div>
 
-                <!-- Add / Edit Staff Member Form -->
+                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 16px;">
+                    <label class="field-label" style="color: var(--sky);">قائمة الآليات المعتمدة (تظهر في حقل "إلى أي آلية" عند الصرف في جميع المخازن)</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input id="settingsNewMachineryInput" type="text" class="input" style="flex: 1 1 220px;" placeholder="أدخل اسم أو رقم الآلية (مثال: شفل كاتربيلر 966)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addMachineryFromSettings();}">
+                        <button type="button" class="btn btn-emerald" onclick="addMachineryFromSettings()">إضافة آلية</button>
+                    </div>
+                    <div id="settingsMachineryChips" class="chips-wrap"></div>
+                </div>
+
                 <form id="staffForm" onsubmit="handleSaveStaff(event)" style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 16px;">
                     <input type="hidden" id="staffEditId">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -1570,7 +1984,6 @@
                     </div>
                 </form>
 
-                <!-- Registered Staff Table -->
                 <div class="table-wrap">
                     <table class="data-table">
                         <thead>
@@ -1609,6 +2022,48 @@
         </div>
     </div>
 
+    <!-- =====================================================================
+         MODAL 4: ADD / EDIT VEHICLE CARD (إضافة / تعديل كارت آلية)
+         ================================================================= -->
+    <div id="vehicleCardModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeVehicleCardModal()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span id="vehicleCardModalTitle" class="modal-title" style="color: var(--accent);">
+                    <svg width="17" height="17"><use href="#i-truck"/></svg>
+                    <span>إضافة كارت آلية جديدة</span>
+                </span>
+                <button type="button" onclick="closeVehicleCardModal()" title="إغلاق">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <form id="vehicleCardForm" class="modal-body" onsubmit="handleSaveVehicleCard(event)">
+                <input type="hidden" id="vcEditId">
+                <div class="field-group">
+                    <label class="field-label" for="vcNameInput">اسم الآلية *</label>
+                    <input id="vcNameInput" type="text" class="input" required placeholder="مثال: شفل كاتربيلر 966">
+                </div>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label" for="vcPlateInput">رقم اللوحة / الكود</label>
+                        <input id="vcPlateInput" type="text" class="input mono" placeholder="مثال: 45120 / أربيل">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="vcTypeInput">نوع الآلية / القسم</label>
+                        <input id="vcTypeInput" type="text" class="input" placeholder="مثال: آليات ثقيلة، نقل، مولدات...">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="vcNotesInput">ملاحظات عن الآلية</label>
+                    <textarea id="vcNotesInput" rows="2" class="textarea" placeholder="أي ملاحظات أو تفاصيل إضافية عن الآلية..."></textarea>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" onclick="closeVehicleCardModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ كارت الآلية</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notifications Container -->
     <div id="toastContainer" class="toast-container no-print"></div>
 
@@ -1619,13 +2074,25 @@
         (function () {
             'use strict';
 
-            // 1. Five Completely Independent Warehouses
             const WAREHOUSES = [
                 { id: 'general',   name: 'المخزن العام', prefix: 'GEN' },
                 { id: 'machinery', name: 'مخزن الآليات', prefix: 'MCH' },
                 { id: 'pumps',     name: 'مخزن المضخات', prefix: 'PMP' },
                 { id: 'oils',      name: 'مخزن الزيوت',  prefix: 'OIL' },
                 { id: 'plants',    name: 'مخزن المعامل', prefix: 'PLT' }
+            ];
+
+            const DEFAULT_VEHICLES_LIST = [
+                'شفل',
+                'حفارة',
+                'قلاب',
+                'كرين',
+                'مولدة',
+                'سيارة صالون',
+                'بيك أب',
+                'تريلة',
+                'حادلة',
+                'جريدر'
             ];
 
             const ROLE_META = {
@@ -1635,13 +2102,15 @@
             };
 
             const STORAGE_KEYS = {
-                WAREHOUSES: 'wms_v2_warehouses_data',
-                AUDITS:     'wms_v2_audits_data',
-                STAFF:      'wms_v2_staff_data',
-                MANAGER:    'wms_v2_manager_name'
+                WAREHOUSES:    'wms_v2_warehouses_data',
+                AUDITS:        'wms_v2_audits_data',
+                STAFF:         'wms_v2_staff_data',
+                MANAGER:       'wms_v2_manager_name',
+                VEHICLES:      'wms_v2_vehicles_list',
+                LEGACY_MACH:   'wms_v2_machinery_list',
+                VEHICLE_CARDS: 'wms_v2_vehicle_cards'
             };
 
-            // In-memory fallback store so app never crashes even if localStorage is blocked
             const memoryFallback = {};
 
             function safeStorageGet(key) {
@@ -1679,16 +2148,28 @@
                 };
             }
 
-            // Application State
+            function createDefaultVehicleCards() {
+                return DEFAULT_VEHICLES_LIST.map((name, idx) => ({
+                    id: 'veh-' + (idx + 1) + '-' + name.replace(/\s+/g, '_'),
+                    name,
+                    plate: '',
+                    type: '',
+                    notes: ''
+                }));
+            }
+
             let state = {
                 warehouses: createEmptyWarehouses(),
                 audits: {},
                 staff: createDefaultStaff(),
                 managerName: '',
+                vehicleCards: createDefaultVehicleCards(),
+                vehiclesList: [...DEFAULT_VEHICLES_LIST],
                 activeWarehouseId: 'general',
-                activeSubTab: 'materials', // 'materials' | 'details' | 'inventory' | 'reports'
+                activeSubTab: 'materials',
                 selectedMaterialId: null,
-                auditPeriodType: 'monthly', // 'monthly' | 'annual'
+                selectedVehicleCardId: 'ALL',
+                auditPeriodType: 'monthly',
                 confirmResolver: null
             };
 
@@ -1723,7 +2204,28 @@
                     .replace(/'/g, '&#39;');
             }
 
-            // 2. Load & Persist State Safely
+            function normalizeTransaction(t) {
+                const type = t.type === 'OUT' ? 'OUT' : 'IN';
+                const qty = Math.max(0, roundNum(t.qty));
+                const date = String(t.date || getTodayIso());
+                const receiptNo = String(t.receiptNo ?? '');
+                const price = (t.price !== undefined && t.price !== null && t.price !== '')
+                    ? Math.max(0, roundNum(t.price))
+                    : null;
+                const machinery = String(t.machinery ?? t.vehicle ?? '');
+                const note = String(t.note ?? '');
+                return {
+                    id: String(t.id || ('tx-' + Math.random().toString(36).slice(2, 9))),
+                    type,
+                    qty,
+                    date,
+                    receiptNo,
+                    price,
+                    machinery,
+                    note
+                };
+            }
+
             function loadState() {
                 try {
                     const rawWh = safeStorageGet(STORAGE_KEYS.WAREHOUSES);
@@ -1738,13 +2240,9 @@
                                     code: String(m.code || ''),
                                     unit: String(m.unit || 'قطعة'),
                                     openingBalance: roundNum(m.openingBalance),
-                                    transactions: Array.isArray(m.transactions) ? m.transactions.map(t => ({
-                                        id: String(t.id || ('tx-' + Math.random().toString(36).slice(2, 9))),
-                                        type: t.type === 'OUT' ? 'OUT' : 'IN',
-                                        qty: Math.max(0, roundNum(t.qty)),
-                                        date: String(t.date || getTodayIso()),
-                                        note: String(t.note || '')
-                                    })) : []
+                                    transactions: Array.isArray(m.transactions)
+                                        ? m.transactions.map(normalizeTransaction)
+                                        : []
                                 }));
                             }
                         });
@@ -1788,6 +2286,67 @@
                     state.staff = createDefaultStaff();
                 }
 
+                try {
+                    const rawCards = safeStorageGet(STORAGE_KEYS.VEHICLE_CARDS);
+                    const rawVehicles = safeStorageGet(STORAGE_KEYS.VEHICLES) || safeStorageGet(STORAGE_KEYS.LEGACY_MACH);
+
+                    if (rawCards) {
+                        const parsedCards = JSON.parse(rawCards);
+                        if (Array.isArray(parsedCards)) {
+                            state.vehicleCards = parsedCards
+                                .map((c, idx) => ({
+                                    id: String(c.id || ('veh-' + idx + '-' + Math.random().toString(36).slice(2, 7))),
+                                    name: String(c.name || '').trim(),
+                                    plate: String(c.plate || '').trim(),
+                                    type: String(c.type || '').trim(),
+                                    notes: String(c.notes || '').trim()
+                                }))
+                                .filter(c => c.name);
+                        }
+                    } else if (rawVehicles) {
+                        const parsedVehicles = JSON.parse(rawVehicles);
+                        if (Array.isArray(parsedVehicles) && parsedVehicles.length > 0) {
+                            state.vehicleCards = parsedVehicles
+                                .map(x => String(x).trim())
+                                .filter(Boolean)
+                                .map((name, idx) => ({
+                                    id: 'veh-' + (idx + 1) + '-' + Math.random().toString(36).slice(2, 7),
+                                    name,
+                                    plate: '',
+                                    type: '',
+                                    notes: ''
+                                }));
+                        }
+                    }
+
+                    const existingNames = new Set(state.vehicleCards.map(c => c.name.toLowerCase()));
+                    WAREHOUSES.forEach(wh => {
+                        (state.warehouses[wh.id] || []).forEach(mat => {
+                            (mat.transactions || []).forEach(t => {
+                                const vName = String(t.machinery ?? t.vehicle ?? '').trim();
+                                if (t.type === 'OUT' && vName && !existingNames.has(vName.toLowerCase())) {
+                                    existingNames.add(vName.toLowerCase());
+                                    state.vehicleCards.push({
+                                        id: 'veh-auto-' + Math.random().toString(36).slice(2, 8),
+                                        name: vName,
+                                        plate: '',
+                                        type: '',
+                                        notes: ''
+                                    });
+                                }
+                            });
+                        });
+                    });
+
+                    state.vehiclesList = state.vehicleCards.map(c => c.name);
+                    if (!rawCards) {
+                        safeStorageSet(STORAGE_KEYS.VEHICLE_CARDS, JSON.stringify(state.vehicleCards));
+                    }
+                } catch (_e) {
+                    state.vehicleCards = createDefaultVehicleCards();
+                    state.vehiclesList = state.vehicleCards.map(c => c.name);
+                }
+
                 const rawMgr = safeStorageGet(STORAGE_KEYS.MANAGER);
                 state.managerName = rawMgr ? String(rawMgr) : '';
                 syncManagerPrintLabels();
@@ -1807,6 +2366,17 @@
                 safeStorageSet(STORAGE_KEYS.STAFF, JSON.stringify(state.staff));
             }
 
+            function saveVehiclesList() {
+                state.vehiclesList = state.vehicleCards.map(c => c.name);
+                safeStorageSet(STORAGE_KEYS.VEHICLE_CARDS, JSON.stringify(state.vehicleCards));
+                safeStorageSet(STORAGE_KEYS.VEHICLES, JSON.stringify(state.vehiclesList));
+                renderMachineryDropdown();
+                renderSettingsMachineryChips();
+                if (state.activeSubTab === 'vehicles') {
+                    renderVehiclesView();
+                }
+            }
+
             function getTodayIso() {
                 const d = new Date();
                 const y = d.getFullYear();
@@ -1815,7 +2385,6 @@
                 return `${y}-${m}-${day}`;
             }
 
-            // 3. Toast & Confirmation Helpers (Zero alert/confirm calls)
             function showToast(message, type = 'success') {
                 const container = document.getElementById('toastContainer');
                 if (!container) return;
@@ -1847,7 +2416,6 @@
                 }
             };
 
-            // 4. Staff & Permissions Logic (مشاهدة | إضافة بيانات | مسؤول عام)
             function getCurrentStaff() {
                 const active = state.staff.members.filter(m => m.active !== false);
                 const current = active.find(m => m.id === state.staff.activeId) || active[0];
@@ -1857,10 +2425,6 @@
             function canAdd() {
                 const role = getCurrentStaff().role;
                 return role === 'ADD' || role === 'ADMIN';
-            }
-
-            function isAdmin() {
-                return getCurrentStaff().role === 'ADMIN';
             }
 
             function requirePermission(level, actionName) {
@@ -1906,8 +2470,9 @@
             };
 
             window.openStaffModal = function () {
-                if (!requirePermission('ADMIN', 'إدارة الموظفين والصلاحيات')) return;
+                if (!requirePermission('ADMIN', 'فتح إعدادات النظام')) return;
                 document.getElementById('mgrNameInput').value = state.managerName;
+                renderSettingsMachineryChips();
                 resetStaffForm();
                 renderStaffTable();
                 document.getElementById('staffModal').classList.remove('hidden');
@@ -1932,6 +2497,134 @@
                     node.textContent = text;
                 });
             }
+
+            function formatVehicleOptionLabel(card) {
+                return card.plate ? `${card.name} (${card.plate})` : card.name;
+            }
+
+            function renderMachineryDropdown(selectedValue = '') {
+                const sel = document.getElementById('txMachinerySelect');
+                if (!sel) return;
+                sel.innerHTML = '';
+
+                const placeholderOpt = document.createElement('option');
+                placeholderOpt.value = '';
+                placeholderOpt.textContent = '-- اختر الآلية --';
+                sel.appendChild(placeholderOpt);
+
+                const cards = [...state.vehicleCards];
+                const hasSelectedCard = selectedValue && cards.some(c => c.name === selectedValue);
+
+                if (selectedValue && !hasSelectedCard) {
+                    const fallbackOpt = document.createElement('option');
+                    fallbackOpt.value = selectedValue;
+                    fallbackOpt.textContent = selectedValue;
+                    fallbackOpt.selected = true;
+                    sel.appendChild(fallbackOpt);
+                }
+
+                cards.forEach(card => {
+                    const opt = document.createElement('option');
+                    opt.value = card.name;
+                    opt.textContent = formatVehicleOptionLabel(card);
+                    if (selectedValue && card.name === selectedValue) {
+                        opt.selected = true;
+                    }
+                    sel.appendChild(opt);
+                });
+            }
+
+            function renderSettingsMachineryChips() {
+                const wrap = document.getElementById('settingsMachineryChips');
+                if (!wrap) return;
+                wrap.innerHTML = '';
+                state.vehicleCards.forEach((card, index) => {
+                    const chip = document.createElement('span');
+                    chip.className = 'mach-chip';
+                    const labelSpan = document.createElement('span');
+                    labelSpan.textContent = formatVehicleOptionLabel(card);
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'حذف الآلية';
+                    delBtn.textContent = '×';
+                    delBtn.onclick = () => removeMachineryByIndex(index);
+                    chip.appendChild(labelSpan);
+                    chip.appendChild(delBtn);
+                    wrap.appendChild(chip);
+                });
+            }
+
+            window.addMachineryFromSettings = function () {
+                if (!requirePermission('ADMIN', 'إضافة آلية')) return;
+                const inp = document.getElementById('settingsNewMachineryInput');
+                const val = (inp.value || '').trim();
+                if (!val) return;
+                if (state.vehicleCards.some(c => c.name.toLowerCase() === val.toLowerCase())) {
+                    showToast('هذه الآلية موجودة بالفعل في كارتات الآليات', 'warning');
+                    return;
+                }
+                state.vehicleCards.push({
+                    id: 'veh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                    name: val,
+                    plate: '',
+                    type: '',
+                    notes: ''
+                });
+                inp.value = '';
+                saveVehiclesList();
+                showToast(`تمت إضافة كارت الآلية "${val}"`);
+            };
+
+            function removeMachineryByIndex(index) {
+                if (!requirePermission('ADMIN', 'حذف آلية')) return;
+                const removedCard = state.vehicleCards[index];
+                if (!removedCard) return;
+                state.vehicleCards.splice(index, 1);
+                saveVehiclesList();
+                showToast(`تم حذف كارت الآلية "${removedCard.name}"`);
+            }
+
+            window.toggleQuickVehicleInline = function (show) {
+                const box = document.getElementById('quickVehicleInlineBox');
+                const inp = document.getElementById('quickVehicleInlineInput');
+                if (!box || !inp) return;
+                if (show) {
+                    if (!requirePermission('ADD', 'إضافة آلية جديدة')) return;
+                    inp.value = '';
+                    box.classList.remove('hidden');
+                    inp.focus();
+                } else {
+                    box.classList.add('hidden');
+                    inp.value = '';
+                }
+            };
+
+            window.saveQuickVehicleInline = function () {
+                if (!requirePermission('ADD', 'إضافة آلية جديدة')) return;
+                const inp = document.getElementById('quickVehicleInlineInput');
+                const val = (inp.value || '').trim();
+                if (!val) {
+                    showToast('يرجى كتابة اسم أو رقم الآلية', 'warning');
+                    return;
+                }
+                const existing = state.vehicleCards.find(c => c.name.toLowerCase() === val.toLowerCase());
+                let chosenName = val;
+                if (existing) {
+                    chosenName = existing.name;
+                } else {
+                    state.vehicleCards.push({
+                        id: 'veh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        name: val,
+                        plate: '',
+                        type: '',
+                        notes: ''
+                    });
+                    saveVehiclesList();
+                }
+                renderMachineryDropdown(chosenName);
+                toggleQuickVehicleInline(false);
+                showToast(`تمت إضافة كارت الآلية "${chosenName}" واختيارها`);
+            };
 
             window.resetStaffForm = function () {
                 document.getElementById('staffForm').reset();
@@ -2033,7 +2726,6 @@
                 });
             }
 
-            // 5. Balance Calculations & Per-Warehouse Bell Alerts (0 = نافذة, <= 3 = على وشك النفاذ)
             function computeMaterialMetrics(mat) {
                 let totalIn = 0;
                 let totalOut = 0;
@@ -2153,17 +2845,20 @@
                 }
             });
 
-            // 6. Warehouse Tabs & Sub-Tabs Navigation
             function renderWarehouseTabs() {
                 const nav = document.getElementById('warehousesBar');
+                if (!nav) return;
                 nav.innerHTML = '';
+
+                const isVehiclesView = state.activeSubTab === 'vehicles';
 
                 WAREHOUSES.forEach(wh => {
                     const count = getWarehouseMaterials(wh.id).length;
                     const alertsCount = getWarehouseAlerts(wh.id).length;
+                    const isActive = !isVehiclesView && wh.id === state.activeWarehouseId;
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = `wh-tab ${wh.id === state.activeWarehouseId ? 'active' : ''}`;
+                    btn.className = `wh-tab ${isActive ? 'active' : ''}`;
                     btn.onclick = () => selectWarehouse(wh.id);
                     btn.innerHTML = `
                         <span class="wh-tab-left">
@@ -2177,12 +2872,25 @@
                     `;
                     nav.appendChild(btn);
                 });
+
+                const vehiclesBtn = document.createElement('button');
+                vehiclesBtn.type = 'button';
+                vehiclesBtn.className = `wh-tab vehicles-nav-tab ${isVehiclesView ? 'active' : ''}`;
+                vehiclesBtn.onclick = () => selectVehiclesMainTab();
+                vehiclesBtn.innerHTML = `
+                    <span class="wh-tab-left">
+                        <svg width="16" height="16" style="flex-shrink: 0;"><use href="#i-truck"/></svg>
+                        <span class="wh-tab-name">الآليات</span>
+                    </span>
+                    <span class="wh-count-pill">${state.vehicleCards.length}</span>
+                `;
+                nav.appendChild(vehiclesBtn);
             }
 
             function selectWarehouse(whId) {
                 state.activeWarehouseId = whId;
                 state.selectedMaterialId = null;
-                if (state.activeSubTab === 'details') {
+                if (state.activeSubTab === 'details' || state.activeSubTab === 'vehicles') {
                     state.activeSubTab = 'materials';
                 }
                 document.getElementById('notifDropdown').classList.add('hidden');
@@ -2191,32 +2899,57 @@
                 refreshActiveView();
             }
 
+            function selectVehiclesMainTab() {
+                state.selectedMaterialId = null;
+                state.activeSubTab = 'vehicles';
+                document.getElementById('notifDropdown').classList.add('hidden');
+                renderWarehouseTabs();
+                refreshActiveView();
+            }
+
             window.switchSubTab = function (tabName) {
                 state.activeSubTab = tabName;
                 if (tabName !== 'details') {
                     state.selectedMaterialId = null;
                 }
+                renderWarehouseTabs();
                 refreshActiveView();
             };
 
             function refreshActiveView() {
                 const wh = getWarehouseById(state.activeWarehouseId);
-                document.getElementById('currentWhTitleSpan').textContent = wh.name;
-                document.getElementById('auditWhNameSpan').textContent = wh.name;
+                const curTitleEl = document.getElementById('currentWhTitleSpan');
+                if (curTitleEl) curTitleEl.textContent = wh.name;
+                const auditTitleEl = document.getElementById('auditWhNameSpan');
+                if (auditTitleEl) auditTitleEl.textContent = wh.name;
+                const txWhBadge = document.getElementById('txWhIndicatorBadge');
+                if (txWhBadge) txWhBadge.textContent = wh.name;
 
-                // Update subtab buttons active state
                 const isAudit = state.activeSubTab === 'inventory';
                 const isReports = state.activeSubTab === 'reports';
+                const isVehicles = state.activeSubTab === 'vehicles';
                 const isMaterials = state.activeSubTab === 'materials' || state.activeSubTab === 'details';
 
-                document.getElementById('tabBtnMaterials').classList.toggle('active', isMaterials);
-                document.getElementById('tabBtnInventory').classList.toggle('active', isAudit);
-                document.getElementById('tabBtnReports').classList.toggle('active', isReports);
+                const subtabsBar = document.getElementById('subtabsBar');
+                if (subtabsBar) subtabsBar.classList.toggle('hidden', isVehicles);
 
-                document.getElementById('viewMaterials').classList.toggle('hidden', state.activeSubTab !== 'materials');
-                document.getElementById('viewMaterialDetails').classList.toggle('hidden', state.activeSubTab !== 'details');
-                document.getElementById('viewInventoryAudit').classList.toggle('hidden', state.activeSubTab !== 'inventory');
-                document.getElementById('viewReports').classList.toggle('hidden', state.activeSubTab !== 'reports');
+                const tabBtnMaterials = document.getElementById('tabBtnMaterials');
+                if (tabBtnMaterials) tabBtnMaterials.classList.toggle('active', isMaterials);
+                const tabBtnInventory = document.getElementById('tabBtnInventory');
+                if (tabBtnInventory) tabBtnInventory.classList.toggle('active', isAudit);
+                const tabBtnReports = document.getElementById('tabBtnReports');
+                if (tabBtnReports) tabBtnReports.classList.toggle('active', isReports);
+
+                const viewMaterials = document.getElementById('viewMaterials');
+                if (viewMaterials) viewMaterials.classList.toggle('hidden', state.activeSubTab !== 'materials');
+                const viewMaterialDetails = document.getElementById('viewMaterialDetails');
+                if (viewMaterialDetails) viewMaterialDetails.classList.toggle('hidden', state.activeSubTab !== 'details');
+                const viewInventoryAudit = document.getElementById('viewInventoryAudit');
+                if (viewInventoryAudit) viewInventoryAudit.classList.toggle('hidden', state.activeSubTab !== 'inventory');
+                const viewReports = document.getElementById('viewReports');
+                if (viewReports) viewReports.classList.toggle('hidden', state.activeSubTab !== 'reports');
+                const viewVehicles = document.getElementById('viewVehicles');
+                if (viewVehicles) viewVehicles.classList.toggle('hidden', state.activeSubTab !== 'vehicles');
 
                 if (state.activeSubTab === 'materials') {
                     renderMaterialsTable();
@@ -2226,10 +2959,11 @@
                     renderInventoryAudit();
                 } else if (state.activeSubTab === 'reports') {
                     renderReports();
+                } else if (state.activeSubTab === 'vehicles') {
+                    renderVehiclesView();
                 }
             }
 
-            // 7. Materials List & CRUD (إدارة المواد)
             window.renderMaterialsTable = function () {
                 const wh = getWarehouseById(state.activeWarehouseId);
                 const mats = getWarehouseMaterials(state.activeWarehouseId);
@@ -2424,7 +3158,82 @@
                 showToast('تم حذف المادة بنجاح');
             };
 
-            // 8. Compact Material Details View (Only Material Name on Top, No Summary Cards)
+            window.handleTxTypeChange = function (typeVal) {
+                const isOut = typeVal === 'OUT';
+                const modeBar = document.getElementById('txModalModeBar');
+                const modeSelect = document.getElementById('txTypeInput');
+                const priceGroup = document.getElementById('txPriceFieldGroup');
+                const machineryGroup = document.getElementById('txMachineryFieldGroup');
+                const machinerySelect = document.getElementById('txMachinerySelect');
+                const submitBtn = document.getElementById('txSubmitBtn');
+                const submitLabel = document.getElementById('txSubmitLabel');
+                const modalTitle = document.getElementById('txModalTitle');
+                const isEditing = Boolean(document.getElementById('txEditId').value);
+
+                modeBar.classList.toggle('mode-in', !isOut);
+                modeBar.classList.toggle('mode-out', isOut);
+                modeSelect.classList.toggle('is-out', isOut);
+                modalTitle.style.color = isOut ? '#fda4af' : 'var(--emerald)';
+                modalTitle.textContent = isEditing ? 'تعديل حركة مسجلة' : 'تسجيل حركة جديدة';
+
+                if (isOut) {
+                    priceGroup.classList.add('hidden');
+                    machineryGroup.classList.remove('hidden');
+                    machinerySelect.required = true;
+                    submitBtn.className = 'btn btn-rose';
+                    submitLabel.textContent = isEditing ? 'حفظ التعديلات' : 'حفظ الصرف';
+                } else {
+                    toggleQuickVehicleInline(false);
+                    machineryGroup.classList.add('hidden');
+                    machinerySelect.required = false;
+                    priceGroup.classList.remove('hidden');
+                    submitBtn.className = 'btn btn-emerald';
+                    submitLabel.textContent = isEditing ? 'حفظ التعديلات' : 'حفظ الاستلام';
+                }
+            };
+
+            window.openTxModal = function (txId = null) {
+                if (txId) {
+                    if (!requirePermission('ADMIN', 'تعديل حركة مخزنية')) return;
+                } else {
+                    if (!requirePermission('ADD', 'إضافة حركة استلام أو صرف')) return;
+                }
+
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === state.selectedMaterialId);
+                if (!mat) return;
+
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const whBadge = document.getElementById('txWhIndicatorBadge');
+                if (whBadge) whBadge.textContent = wh.name;
+
+                resetTransactionForm();
+
+                if (txId) {
+                    const rawTx = (mat.transactions || []).find(t => t.id === txId);
+                    if (!rawTx) return;
+                    const tx = normalizeTransaction(rawTx);
+
+                    document.getElementById('txEditId').value = tx.id;
+                    document.getElementById('txTypeInput').value = tx.type;
+                    document.getElementById('txDateInput').value = tx.date;
+                    document.getElementById('txQtyInput').value = fmtNum(tx.qty);
+                    document.getElementById('txReceiptInput').value = tx.receiptNo || '';
+                    document.getElementById('txPriceInput').value = tx.price !== null ? fmtNum(tx.price) : '';
+                    renderMachineryDropdown(tx.machinery || '');
+                    document.getElementById('txNoteInput').value = tx.note || '';
+                    handleTxTypeChange(tx.type);
+                }
+
+                document.getElementById('txModal').classList.remove('hidden');
+                document.getElementById('txQtyInput').focus();
+            };
+
+            window.closeTxModal = function () {
+                document.getElementById('txModal').classList.add('hidden');
+                resetTransactionForm();
+            };
+
             window.openMaterialDetails = function (materialId) {
                 const mats = getWarehouseMaterials(state.activeWarehouseId);
                 const found = mats.find(m => m.id === materialId);
@@ -2434,6 +3243,7 @@
                 }
                 state.selectedMaterialId = found.id;
                 state.activeSubTab = 'details';
+                renderMachineryDropdown();
                 resetTransactionForm();
                 resetTxFilters();
                 refreshActiveView();
@@ -2463,25 +3273,16 @@
                 document.getElementById('txEditId').value = '';
                 document.getElementById('txTypeInput').value = 'IN';
                 document.getElementById('txDateInput').value = getTodayIso();
-                document.getElementById('txFormHeading').textContent = 'تسجيل حركة جديدة (وارد / صادر)';
-                document.getElementById('txCancelEditBtn').classList.add('hidden');
+                document.getElementById('txReceiptInput').value = '';
+                document.getElementById('txPriceInput').value = '';
+                document.getElementById('txNoteInput').value = '';
+                toggleQuickVehicleInline(false);
+                renderMachineryDropdown('');
+                handleTxTypeChange('IN');
             };
 
             window.editTransactionRow = function (txId) {
-                if (!requirePermission('ADMIN', 'تعديل حركة مخزنية')) return;
-                const mats = getWarehouseMaterials(state.activeWarehouseId);
-                const mat = mats.find(m => m.id === state.selectedMaterialId);
-                if (!mat) return;
-                const tx = (mat.transactions || []).find(t => t.id === txId);
-                if (!tx) return;
-
-                document.getElementById('txEditId').value = tx.id;
-                document.getElementById('txTypeInput').value = tx.type;
-                document.getElementById('txQtyInput').value = fmtNum(tx.qty);
-                document.getElementById('txDateInput').value = tx.date;
-                document.getElementById('txNoteInput').value = tx.note || '';
-                document.getElementById('txFormHeading').textContent = 'تعديل حركة مسجلة';
-                document.getElementById('txCancelEditBtn').classList.remove('hidden');
+                openTxModal(txId);
             };
 
             window.handleSaveTransaction = function (e) {
@@ -2490,7 +3291,7 @@
                 if (editId) {
                     if (!requirePermission('ADMIN', 'تعديل حركة مخزنية')) return;
                 } else {
-                    if (!requirePermission('ADD', 'تسجيل حركة وارد أو صادر')) return;
+                    if (!requirePermission('ADD', 'تسجيل حركة استلام أو صرف')) return;
                 }
 
                 const mats = getWarehouseMaterials(state.activeWarehouseId);
@@ -2498,8 +3299,9 @@
                 if (!mat) return;
 
                 const type = document.getElementById('txTypeInput').value === 'OUT' ? 'OUT' : 'IN';
-                const qty = roundNum(document.getElementById('txQtyInput').value);
                 const date = document.getElementById('txDateInput').value || getTodayIso();
+                const qty = roundNum(document.getElementById('txQtyInput').value);
+                const receiptNo = document.getElementById('txReceiptInput').value.trim();
                 const note = document.getElementById('txNoteInput').value.trim();
 
                 if (qty <= 0) {
@@ -2507,29 +3309,48 @@
                     return;
                 }
 
+                let price = null;
+                let machinery = '';
+
+                if (type === 'IN') {
+                    const rawPrice = document.getElementById('txPriceInput').value;
+                    price = rawPrice !== '' ? Math.max(0, roundNum(rawPrice)) : null;
+                } else {
+                    machinery = document.getElementById('txMachinerySelect').value.trim();
+                    if (!machinery) {
+                        showToast('يرجى اختيار الآلية من القائمة المنسدلة', 'error');
+                        return;
+                    }
+                }
+
                 if (!Array.isArray(mat.transactions)) {
                     mat.transactions = [];
                 }
 
+                const txRecord = {
+                    id: editId || ('tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
+                    type,
+                    qty,
+                    date,
+                    receiptNo,
+                    price,
+                    machinery,
+                    note
+                };
+
                 if (editId) {
                     const idx = mat.transactions.findIndex(t => t.id === editId);
                     if (idx !== -1) {
-                        mat.transactions[idx] = { id: editId, type, qty, date, note };
+                        mat.transactions[idx] = txRecord;
                         showToast('تم تحديث الحركة بنجاح');
                     }
                 } else {
-                    mat.transactions.push({
-                        id: 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-                        type,
-                        qty,
-                        date,
-                        note
-                    });
-                    showToast(type === 'IN' ? 'تم تسجيل حركة الوارد' : 'تم تسجيل حركة الصادر');
+                    mat.transactions.push(txRecord);
+                    showToast(type === 'IN' ? 'تم حفظ حركة الاستلام' : 'تم حفظ حركة الصرف');
                 }
 
                 saveWarehouses();
-                resetTransactionForm();
+                closeTxModal();
                 renderMaterialDetailsView();
 
                 const { currentBalance } = computeMaterialMetrics(mat);
@@ -2563,11 +3384,10 @@
                     return;
                 }
 
-                // Strictly display ONLY the material name at the top (no warehouse, code, unit, notes, or balance cards)
                 document.getElementById('detailMaterialNameOnly').textContent = mat.name;
 
-                // Sort chronologically to compute accurate running balance starting from openingBalance
-                const sortedChrono = [...(mat.transactions || [])].sort((a, b) => {
+                const normalizedList = (mat.transactions || []).map(normalizeTransaction);
+                const sortedChrono = [...normalizedList].sort((a, b) => {
                     if (a.date === b.date) return String(a.id).localeCompare(String(b.id));
                     return String(a.date).localeCompare(String(b.date));
                 });
@@ -2579,7 +3399,6 @@
                     return { ...tx, runningBalance: running };
                 });
 
-                // Apply search & filter criteria
                 const search = (document.getElementById('txSearchInput').value || '').trim().toLowerCase();
                 const typeFilter = document.getElementById('txTypeFilter').value;
                 const fromDate = document.getElementById('txFromDate').value;
@@ -2592,8 +3411,11 @@
                     if (search) {
                         const hitNote = (tx.note || '').toLowerCase().includes(search);
                         const hitDate = (tx.date || '').toLowerCase().includes(search);
+                        const hitReceipt = (tx.receiptNo || '').toLowerCase().includes(search);
+                        const hitMachinery = (tx.machinery || '').toLowerCase().includes(search);
+                        const hitPrice = tx.price !== null ? fmtNum(tx.price).includes(search) : false;
                         const hitQty = fmtNum(tx.qty).includes(search);
-                        if (!hitNote && !hitDate && !hitQty) return false;
+                        if (!hitNote && !hitDate && !hitReceipt && !hitMachinery && !hitPrice && !hitQty) return false;
                     }
                     return true;
                 });
@@ -2604,7 +3426,7 @@
                 if (filtered.length === 0) {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="7">
+                            <td colspan="9">
                                 <div class="empty-state">لا توجد حركات مسجلة أو مطابقة لبحث هذه المادة.</div>
                             </td>
                         </tr>
@@ -2614,14 +3436,27 @@
 
                 filtered.forEach((tx, index) => {
                     const isOut = tx.type === 'OUT';
+                    let priceOrMachHtml = '<span style="color: var(--text-muted);">—</span>';
+                    if (isOut) {
+                        priceOrMachHtml = tx.machinery
+                            ? `<span style="color: var(--accent); font-weight: 700;">آلية: ${escapeHtml(tx.machinery)}</span>`
+                            : '<span style="color: var(--text-muted);">—</span>';
+                    } else {
+                        priceOrMachHtml = tx.price !== null
+                            ? `<span style="color: var(--emerald); font-weight: 700;">السعر: ${fmtNum(tx.price)}</span>`
+                            : '<span style="color: var(--text-muted);">—</span>';
+                    }
+
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td class="num-cell" style="color: var(--text-muted);">${index + 1}</td>
                         <td class="num-cell mono" style="font-size: 12px;">${escapeHtml(tx.date)}</td>
                         <td style="text-align: center;">
-                            <span class="status-pill ${isOut ? 'status-out' : 'status-ok'}">${isOut ? 'صادر (-)' : 'وارد (+)'}</span>
+                            <span class="status-pill ${isOut ? 'status-out' : 'status-ok'}">${isOut ? 'صرف (-)' : 'استلام (+)'}</span>
                         </td>
                         <td class="num-cell" style="color: ${isOut ? '#fda4af' : 'var(--emerald)'};">${isOut ? '-' : '+'}${fmtNum(tx.qty)}</td>
+                        <td class="num-cell mono" style="font-size: 12px;">${tx.receiptNo ? escapeHtml(tx.receiptNo) : '—'}</td>
+                        <td style="text-align: center;">${priceOrMachHtml}</td>
                         <td>${tx.note ? escapeHtml(tx.note) : '<span style="color: var(--text-muted);">—</span>'}</td>
                         <td class="num-cell" style="color: var(--sky);">${fmtNum(tx.runningBalance)}</td>
                         <td style="text-align: center;" class="no-print">
@@ -2639,7 +3474,6 @@
                 });
             }
 
-            // 9. Monthly & Annual Inventory Audit (الجرد الشهري والسنوي)
             function initAuditDateDefaults() {
                 const now = new Date();
                 document.getElementById('auditYearInput').value = String(now.getFullYear());
@@ -2798,7 +3632,6 @@
                 showToast(`تم حفظ واعتماد (${getAuditPeriodLabel()})`);
             };
 
-            // 10. Reports & CSV Export (التقارير وتصدير CSV)
             let lastExportHeaders = [];
             let lastExportRows = [];
 
@@ -2821,8 +3654,8 @@
                 lastExportRows = [];
 
                 if (type === 'movements') {
-                    document.getElementById('printReportTitle').textContent = 'تقرير حركة الوارد والصادر';
-                    lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'البيان'];
+                    document.getElementById('printReportTitle').textContent = 'تقرير حركة الاستلام والصرف';
+                    lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'رقم الوصل', 'السعر / الآلية', 'الملاحظات'];
                     thead.innerHTML = `
                         <tr>
                             <th>المخزن</th>
@@ -2831,14 +3664,16 @@
                             <th style="text-align: center;">التاريخ</th>
                             <th style="text-align: center;">النوع</th>
                             <th style="text-align: center;">الكمية</th>
-                            <th>البيان</th>
+                            <th style="text-align: center;">رقم الوصل</th>
+                            <th style="text-align: center;">السعر / الآلية</th>
+                            <th>الملاحظات</th>
                         </tr>
                     `;
 
                     const allTxRows = [];
                     targetWarehouses.forEach(wh => {
                         getWarehouseMaterials(wh.id).forEach(mat => {
-                            (mat.transactions || []).forEach(tx => {
+                            (mat.transactions || []).map(normalizeTransaction).forEach(tx => {
                                 allTxRows.push({
                                     whName: wh.name,
                                     matName: mat.name,
@@ -2846,6 +3681,9 @@
                                     date: tx.date,
                                     type: tx.type,
                                     qty: roundNum(tx.qty),
+                                    receiptNo: tx.receiptNo || '',
+                                    price: tx.price,
+                                    machinery: tx.machinery || '',
                                     note: tx.note || ''
                                 });
                             });
@@ -2855,14 +3693,17 @@
                     allTxRows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
                     if (allTxRows.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">لا توجد حركات وارد أو صادر مسجلة.</div></td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">لا توجد حركات استلام أو صرف مسجلة.</div></td></tr>`;
                         return;
                     }
 
                     allTxRows.forEach(r => {
                         const isOut = r.type === 'OUT';
-                        const typeText = isOut ? 'صادر' : 'وارد';
-                        lastExportRows.push([r.whName, r.matName, r.code, r.date, typeText, fmtNum(r.qty), r.note]);
+                        const typeText = isOut ? 'صرف' : 'استلام';
+                        const detailText = isOut
+                            ? (r.machinery ? `آلية: ${r.machinery}` : '—')
+                            : (r.price !== null ? `السعر: ${fmtNum(r.price)}` : '—');
+                        lastExportRows.push([r.whName, r.matName, r.code, r.date, typeText, fmtNum(r.qty), r.receiptNo, detailText, r.note]);
 
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
@@ -2872,6 +3713,8 @@
                             <td class="num-cell mono" style="font-size: 12px;">${escapeHtml(r.date)}</td>
                             <td style="text-align: center;"><span class="status-pill ${isOut ? 'status-out' : 'status-ok'}">${typeText}</span></td>
                             <td class="num-cell" style="color: ${isOut ? '#fda4af' : 'var(--emerald)'};">${isOut ? '-' : '+'}${fmtNum(r.qty)}</td>
+                            <td class="num-cell mono" style="font-size: 12px;">${r.receiptNo ? escapeHtml(r.receiptNo) : '—'}</td>
+                            <td style="text-align: center;">${escapeHtml(detailText)}</td>
                             <td>${r.note ? escapeHtml(r.note) : '—'}</td>
                         `;
                         tbody.appendChild(tr);
@@ -2879,13 +3722,12 @@
                     return;
                 }
 
-                // Balances or Low/Out (<= 3)
                 const isLowOutOnly = type === 'low_out';
                 document.getElementById('printReportTitle').textContent = isLowOutOnly
                     ? 'تقرير المواد النافذة والتي على وشك النفاذ (3 أو أقل)'
                     : 'تقرير ملخص الأرصدة';
 
-                lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'الوحدة', 'الرصيد الافتتاحي', 'إجمالي الوارد', 'إجمالي الصادر', 'الرصيد الحالي', 'الحالة'];
+                lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'الوحدة', 'الرصيد الافتتاحي', 'إجمالي الاستلام', 'إجمالي الصرف', 'الرصيد الحالي', 'الحالة'];
                 thead.innerHTML = `
                     <tr>
                         <th>المخزن</th>
@@ -2893,8 +3735,8 @@
                         <th>الكود</th>
                         <th style="text-align: center;">الوحدة</th>
                         <th style="text-align: center;">الرصيد الافتتاحي</th>
-                        <th style="text-align: center;">إجمالي الوارد</th>
-                        <th style="text-align: center;">إجمالي الصادر</th>
+                        <th style="text-align: center;">إجمالي الاستلام</th>
+                        <th style="text-align: center;">إجمالي الصرف</th>
                         <th style="text-align: center;">الرصيد الحالي</th>
                         <th style="text-align: center;">الحالة</th>
                     </tr>
@@ -2974,16 +3816,393 @@
                 showToast('تم تصدير ملف CSV بنجاح');
             };
 
-            // 11. Print Helper
+            window.openVehicleCardModal = function (cardId = null) {
+                if (cardId) {
+                    if (!requirePermission('ADMIN', 'تعديل كارت آلية')) return;
+                } else {
+                    if (!requirePermission('ADD', 'إضافة كارت آلية')) return;
+                }
+
+                document.getElementById('vehicleCardForm').reset();
+                document.getElementById('vcEditId').value = '';
+
+                if (cardId) {
+                    const card = state.vehicleCards.find(c => c.id === cardId);
+                    if (!card) return;
+                    document.getElementById('vehicleCardModalTitle').innerHTML = `
+                        <svg width="17" height="17"><use href="#i-truck"/></svg>
+                        <span>تعديل كارت الآلية</span>
+                    `;
+                    document.getElementById('vcEditId').value = card.id;
+                    document.getElementById('vcNameInput').value = card.name;
+                    document.getElementById('vcPlateInput').value = card.plate || '';
+                    document.getElementById('vcTypeInput').value = card.type || '';
+                    document.getElementById('vcNotesInput').value = card.notes || '';
+                } else {
+                    document.getElementById('vehicleCardModalTitle').innerHTML = `
+                        <svg width="17" height="17"><use href="#i-truck"/></svg>
+                        <span>إضافة كارت آلية جديدة</span>
+                    `;
+                }
+
+                document.getElementById('vehicleCardModal').classList.remove('hidden');
+                document.getElementById('vcNameInput').focus();
+            };
+
+            window.closeVehicleCardModal = function () {
+                document.getElementById('vehicleCardModal').classList.add('hidden');
+            };
+
+            window.handleSaveVehicleCard = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('vcEditId').value;
+                if (editId) {
+                    if (!requirePermission('ADMIN', 'تعديل كارت آلية')) return;
+                } else {
+                    if (!requirePermission('ADD', 'إضافة كارت آلية')) return;
+                }
+
+                const name = document.getElementById('vcNameInput').value.trim();
+                const plate = document.getElementById('vcPlateInput').value.trim();
+                const type = document.getElementById('vcTypeInput').value.trim();
+                const notes = document.getElementById('vcNotesInput').value.trim();
+                if (!name) return;
+
+                const duplicate = state.vehicleCards.find(
+                    c => c.id !== editId && c.name.toLowerCase() === name.toLowerCase()
+                );
+                if (duplicate) {
+                    showToast('يوجد كارت آلية مسجل بنفس الاسم مسبقاً', 'warning');
+                    return;
+                }
+
+                if (editId) {
+                    const idx = state.vehicleCards.findIndex(c => c.id === editId);
+                    if (idx !== -1) {
+                        const oldName = state.vehicleCards[idx].name;
+                        state.vehicleCards[idx] = { id: editId, name, plate, type, notes };
+
+                        if (oldName !== name) {
+                            WAREHOUSES.forEach(wh => {
+                                (state.warehouses[wh.id] || []).forEach(mat => {
+                                    (mat.transactions || []).forEach(tx => {
+                                        if (tx.type === 'OUT' && (tx.machinery === oldName || tx.vehicle === oldName)) {
+                                            tx.machinery = name;
+                                        }
+                                    });
+                                });
+                            });
+                            saveWarehouses();
+                        }
+                        showToast('تم تعديل كارت الآلية بنجاح');
+                    }
+                } else {
+                    state.vehicleCards.push({
+                        id: 'veh-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        name,
+                        plate,
+                        type,
+                        notes
+                    });
+                    showToast('تمت إضافة كارت الآلية بنجاح');
+                }
+
+                saveVehiclesList();
+                closeVehicleCardModal();
+                renderVehiclesView();
+            };
+
+            window.deleteVehicleCard = async function (cardId) {
+                if (!requirePermission('ADMIN', 'حذف كارت آلية')) return;
+                const card = state.vehicleCards.find(c => c.id === cardId);
+                if (!card) return;
+
+                const ok = await askConfirmation(`هل تريد حذف كارت الآلية "${card.name}"؟ (لن يتم حذف الحركات السابقة من المخازن)`);
+                if (!ok) return;
+
+                state.vehicleCards = state.vehicleCards.filter(c => c.id !== cardId);
+                saveVehiclesList();
+                renderVehiclesView();
+                showToast('تم حذف كارت الآلية');
+            };
+
+            function collectAllOutTransactionsByVehicle(whFilter = 'ALL') {
+                const map = new Map();
+                const targetWarehouses = whFilter === 'ALL'
+                    ? WAREHOUSES
+                    : WAREHOUSES.filter(w => w.id === whFilter);
+
+                targetWarehouses.forEach(wh => {
+                    getWarehouseMaterials(wh.id).forEach(mat => {
+                        (mat.transactions || []).map(normalizeTransaction).forEach(tx => {
+                            if (tx.type !== 'OUT' || !tx.machinery) return;
+                            const key = tx.machinery.trim().toLowerCase();
+                            if (!map.has(key)) {
+                                map.set(key, []);
+                            }
+                            map.get(key).push({
+                                whId: wh.id,
+                                whName: wh.name,
+                                matId: mat.id,
+                                matName: mat.name,
+                                matUnit: mat.unit,
+                                date: tx.date,
+                                qty: tx.qty,
+                                receiptNo: tx.receiptNo,
+                                note: tx.note
+                            });
+                        });
+                    });
+                });
+
+                map.forEach(list => {
+                    list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                });
+
+                return map;
+            }
+
+            function populateVehicleDropdownFromCards() {
+                const dropdown = document.getElementById('vehicleCardDropdown');
+                const showAllBtn = document.getElementById('showAllVehiclesBtn');
+                const summaryPill = document.getElementById('vehicleSelectedSummaryPill');
+                if (!dropdown) return;
+
+                const cardElements = Array.from(document.querySelectorAll('#vehiclesCardsGrid .vehicle-card'));
+                const cardEntries = cardElements.map(cardEl => {
+                    const titleEl = cardEl.querySelector('.vehicle-card-title-text');
+                    const titleText = (titleEl ? titleEl.textContent : '').trim();
+                    const rawId = cardEl.id ? cardEl.id.replace(/^vehicle-card-/, '') : '';
+                    return { id: rawId, title: titleText };
+                }).filter(entry => entry.id && entry.title);
+
+                if (state.selectedVehicleCardId !== 'ALL' && !cardEntries.some(e => e.id === state.selectedVehicleCardId)) {
+                    state.selectedVehicleCardId = 'ALL';
+                }
+
+                dropdown.innerHTML = '';
+                const allOpt = document.createElement('option');
+                allOpt.value = 'ALL';
+                allOpt.textContent = `جميع كارتات الآليات (${cardEntries.length})`;
+                allOpt.selected = state.selectedVehicleCardId === 'ALL';
+                dropdown.appendChild(allOpt);
+
+                cardEntries.forEach(entry => {
+                    const opt = document.createElement('option');
+                    opt.value = entry.id;
+                    opt.textContent = entry.title;
+                    opt.selected = state.selectedVehicleCardId === entry.id;
+                    dropdown.appendChild(opt);
+                });
+
+                const selectedEntry = cardEntries.find(e => e.id === state.selectedVehicleCardId);
+                if (showAllBtn) {
+                    showAllBtn.classList.toggle('hidden', !selectedEntry);
+                }
+                if (summaryPill) {
+                    summaryPill.textContent = selectedEntry ? `الآلية المختارة: ${selectedEntry.title}` : `عرض الكل (${cardEntries.length})`;
+                    summaryPill.className = selectedEntry ? 'status-pill status-low' : 'status-pill status-ok';
+                }
+            }
+
+            window.handleVehicleDropdownChange = function (value) {
+                state.selectedVehicleCardId = value || 'ALL';
+                const grid = document.getElementById('vehiclesCardsGrid');
+                const cardElements = Array.from(document.querySelectorAll('#vehiclesCardsGrid .vehicle-card'));
+
+                if (state.selectedVehicleCardId === 'ALL') {
+                    cardElements.forEach(el => el.classList.remove('hidden'));
+                    if (grid) grid.classList.remove('single-vehicle-focus');
+                } else {
+                    const targetId = `vehicle-card-${state.selectedVehicleCardId}`;
+                    cardElements.forEach(el => {
+                        el.classList.toggle('hidden', el.id !== targetId);
+                    });
+                    if (grid) grid.classList.add('single-vehicle-focus');
+                }
+
+                populateVehicleDropdownFromCards();
+            };
+
+            window.renderVehiclesView = function () {
+                const grid = document.getElementById('vehiclesCardsGrid');
+                if (!grid) return;
+
+                document.getElementById('printAllVehiclesDate').textContent = getTodayIso();
+
+                const search = (document.getElementById('vehicleSearchInput')?.value || '').trim().toLowerCase();
+                const whFilter = document.getElementById('vehicleWhFilter')?.value || 'ALL';
+                const txMap = collectAllOutTransactionsByVehicle(whFilter);
+
+                const filteredCards = state.vehicleCards.filter(card => {
+                    const txs = txMap.get(card.name.toLowerCase()) || [];
+                    if (whFilter !== 'ALL' && txs.length === 0) return false;
+                    if (!search) return true;
+
+                    const hitCard = card.name.toLowerCase().includes(search) ||
+                        (card.plate || '').toLowerCase().includes(search) ||
+                        (card.type || '').toLowerCase().includes(search) ||
+                        (card.notes || '').toLowerCase().includes(search);
+                    if (hitCard) return true;
+
+                    return txs.some(t =>
+                        t.matName.toLowerCase().includes(search) ||
+                        t.whName.toLowerCase().includes(search) ||
+                        (t.receiptNo || '').toLowerCase().includes(search) ||
+                        (t.note || '').toLowerCase().includes(search)
+                    );
+                });
+
+                grid.innerHTML = '';
+
+                if (filteredCards.length === 0) {
+                    state.selectedVehicleCardId = 'ALL';
+                    grid.classList.remove('single-vehicle-focus');
+                    populateVehicleDropdownFromCards();
+                    grid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            لا توجد كارتات آليات مطابقة للبحث. يمكنك إضافة كارت آلية جديدة من الزر بالأعلى.
+                        </div>
+                    `;
+                    return;
+                }
+
+                filteredCards.forEach(card => {
+                    const txs = txMap.get(card.name.toLowerCase()) || [];
+                    const totalQty = roundNum(txs.reduce((acc, item) => acc + roundNum(item.qty), 0));
+                    const distinctWarehouses = new Set(txs.map(t => t.whName)).size;
+
+                    let rowsHtml = '';
+                    if (txs.length === 0) {
+                        rowsHtml = `
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                    لا توجد حركات صرف مسجلة لهذه الآلية حتى الآن.
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        rowsHtml = txs.map((t, idx) => `
+                            <tr>
+                                <td class="num-cell" style="color: var(--text-muted);">${idx + 1}</td>
+                                <td style="font-weight: 700; color: var(--accent);">${escapeHtml(t.whName)}</td>
+                                <td style="font-weight: 700;">${escapeHtml(t.matName)}</td>
+                                <td class="num-cell mono" style="font-size: 11.5px;">${escapeHtml(t.date)}</td>
+                                <td class="num-cell" style="color: #fda4af;">${fmtNum(t.qty)} <span style="font-size: 11px; color: var(--text-muted);">${escapeHtml(t.matUnit)}</span></td>
+                                <td class="num-cell mono" style="font-size: 11.5px;">${t.receiptNo ? escapeHtml(t.receiptNo) : '—'}</td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    const cardEl = document.createElement('article');
+                    cardEl.className = 'vehicle-card';
+                    cardEl.id = `vehicle-card-${card.id}`;
+                    cardEl.innerHTML = `
+                        <div class="vehicle-card-head">
+                            <div>
+                                <div class="vehicle-card-title">
+                                    <svg width="17" height="17" style="color: var(--accent); flex-shrink: 0;"><use href="#i-truck"/></svg>
+                                    <span class="vehicle-card-title-text">${escapeHtml(card.name)}</span>
+                                    ${card.plate ? `<span class="vehicle-plate-badge mono">${escapeHtml(card.plate)}</span>` : ''}
+                                </div>
+                                <div class="vehicle-card-meta">
+                                    ${card.type ? `<span>النوع: <strong style="color: var(--text-secondary);">${escapeHtml(card.type)}</strong></span>` : ''}
+                                    ${card.notes ? `<span>• ${escapeHtml(card.notes)}</span>` : ''}
+                                </div>
+                            </div>
+
+                            <div style="display: inline-flex; align-items: center; gap: 6px;" class="no-print">
+                                <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="printSingleVehicleCard('${card.id}')" title="طباعة سجل هذه الآلية A4">
+                                    <svg width="14" height="14"><use href="#i-print"/></svg>
+                                    <span>طباعة A4</span>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-edit" onclick="openVehicleCardModal('${card.id}')" title="تعديل كارت الآلية">
+                                    <svg width="14" height="14"><use href="#i-edit"/></svg>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-del" onclick="deleteVehicleCard('${card.id}')" title="حذف كارت الآلية">
+                                    <svg width="14" height="14"><use href="#i-trash"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vehicle-card-stats">
+                            <div class="v-stat-mini">
+                                <div class="v-stat-mini-label">عدد حركات الصرف</div>
+                                <div class="v-stat-mini-val" style="color: var(--sky);">${txs.length}</div>
+                            </div>
+                            <div class="v-stat-mini">
+                                <div class="v-stat-mini-label">إجمالي الكميات المصروفة</div>
+                                <div class="v-stat-mini-val" style="color: #fda4af;">${fmtNum(totalQty)}</div>
+                            </div>
+                            <div class="v-stat-mini">
+                                <div class="v-stat-mini-label">المخازن المجهزة</div>
+                                <div class="v-stat-mini-val" style="color: var(--emerald);">${distinctWarehouses}</div>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap vehicle-card-table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 38px; text-align: center;">#</th>
+                                        <th>المخزن</th>
+                                        <th>المادة المصروفة</th>
+                                        <th style="text-align: center;">التاريخ</th>
+                                        <th style="text-align: center;">الكمية</th>
+                                        <th style="text-align: center;">رقم الوصل</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
+
+                        <div class="print-only print-footer-sign">
+                            <div>اسم مسؤول المخازن: <span class="print-mgr-name"></span></div>
+                            <div>التوقيع والختم: ..................................................</div>
+                        </div>
+                    `;
+                    grid.appendChild(cardEl);
+                });
+
+                populateVehicleDropdownFromCards();
+                if (state.selectedVehicleCardId !== 'ALL') {
+                    window.handleVehicleDropdownChange(state.selectedVehicleCardId);
+                } else {
+                    grid.classList.remove('single-vehicle-focus');
+                }
+
+                syncManagerPrintLabels();
+            };
+
+            window.printSingleVehicleCard = function (cardId) {
+                const targetCard = document.getElementById(`vehicle-card-${cardId}`);
+                if (!targetCard) return;
+
+                syncManagerPrintLabels();
+                document.querySelectorAll('.vehicle-card').forEach(el => el.classList.remove('print-target-card'));
+                targetCard.classList.add('print-target-card');
+                document.body.classList.add('printing-single-vehicle');
+
+                const cleanup = () => {
+                    document.body.classList.remove('printing-single-vehicle');
+                    targetCard.classList.remove('print-target-card');
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
+                window.print();
+                setTimeout(cleanup, 1200);
+            };
+
             window.printCurrentSection = function () {
+                document.body.classList.remove('printing-single-vehicle');
                 syncManagerPrintLabels();
                 window.print();
             };
 
-            // 12. Immediate Boot Initialization
             function bootApp() {
                 loadState();
                 initAuditDateDefaults();
+                renderMachineryDropdown();
                 renderStaffSwitcher();
                 renderWarehouseTabs();
                 updateNotificationsUI();
@@ -2999,3 +4218,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
