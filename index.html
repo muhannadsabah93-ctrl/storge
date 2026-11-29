@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المخازن المتكامل</title>
+    <style>
+        /* =====================================================================
+           DESIGN SYSTEM & RESET (100% SELF-CONTAINED OFFLINE CSS)
+           ===================================================================== */
+        :root {
+            --bg-body: #090d16;
+            --bg-surface: #111827;
+            --bg-card: #151e32;
+            --bg-elevated: #1e293b;
+            --bg-input: #0b1120;
+            --border-subtle: #243046;
+            --border-strong: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --accent-soft: rgba(245, 158, 11, 0.14);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.15);
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.15);
+            --sky: #38bdf8;
+            --sky-soft: rgba(56, 189, 248, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.65);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        /* =====================================================================
+           LAYOUT & HEADER
+           ===================================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(11, 17, 32, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            background: var(--accent-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .staff-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 6px 10px;
+        }
+
+        .staff-select {
+            background: transparent;
+            border: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            outline: none;
+            max-width: 165px;
+        }
+
+        .staff-select option {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .role-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .role-VIEW {
+            background: var(--sky-soft);
+            color: var(--sky);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .role-ADD {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .role-ADMIN {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        /* Icon-only Bell & Gear buttons (No text beside them) */
+        .icon-only-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .bell-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: var(--rose);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(244, 63, 94, 0.55);
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(14deg); }
+            30% { transform: rotate(-12deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-8deg); }
+            75% { transform: rotate(4deg); }
+        }
+
+        .bell-ringing {
+            animation: bellRing 1.4s ease-in-out infinite;
+            color: var(--rose) !important;
+            border-color: rgba(244, 63, 94, 0.6) !important;
+        }
+
+        /* Notification Dropdown */
+        .notif-wrapper {
+            position: relative;
+        }
+
+        .notif-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 340px;
+            max-width: calc(100vw - 24px);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .notif-header {
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .notif-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* =====================================================================
+           MAIN CONTAINER & 5 INDEPENDENT WAREHOUSE TABS
+           ===================================================================== */
+        .main-container {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+        }
+
+        .warehouses-bar {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 1024px) {
+            .warehouses-bar {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .warehouses-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .wh-tab {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-align: right;
+            transition: all 0.18s ease;
+        }
+
+        .wh-tab:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-card);
+        }
+
+        .wh-tab.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+            box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.35);
+        }
+
+        .wh-tab-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .wh-tab-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .wh-count-pill {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .wh-tab.active .wh-count-pill {
+            background: var(--accent);
+            color: #090d16;
+        }
+
+        /* Sub-navigation Tabs */
+        .subtabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .subtabs-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .subtab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.16s ease;
+        }
+
+        .subtab-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .subtab-btn.active {
+            background: var(--bg-elevated);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* =====================================================================
+           CARDS, BUTTONS, INPUTS & TABLES
+           ===================================================================== */
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .select option {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 240px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            top: 50%;
+            right: 11px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box .input {
+            padding-right: 36px;
+        }
+
+        .filter-select {
+            width: auto;
+            min-width: 175px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #090d16;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-emerald {
+            background: var(--emerald);
+            color: #04130d;
+        }
+
+        .btn-emerald:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .btn-danger-soft {
+            background: var(--rose-soft);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+        }
+
+        .btn-danger-soft:hover:not(:disabled) {
+            background: var(--rose);
+            color: #ffffff;
+        }
+
+        .btn-icon-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .btn-view {
+            background: var(--sky-soft);
+            color: var(--sky);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-view:hover {
+            background: var(--sky);
+            color: #082f49;
+        }
+
+        .btn-edit {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-edit:hover {
+            background: var(--accent);
+            color: #090d16;
+        }
+
+        .btn-del {
+            background: var(--rose-soft);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.3);
+        }
+
+        .btn-del:hover {
+            background: var(--rose);
+            color: #ffffff;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        table.data-table thead th {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        table.data-table tbody td {
+            padding: 11px 12px;
+            border-bottom: 1px solid rgba(36, 48, 70, 0.65);
+            vertical-align: middle;
+        }
+
+        table.data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .num-cell {
+            text-align: center;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-ok {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .status-low {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .status-out {
+            background: var(--rose-soft);
+            color: #fda4af;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 44px 16px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           COMPACT MATERIAL DETAILS VIEW (Name Only on Top, No Summary Cards)
+           ===================================================================== */
+        .details-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+        }
+
+        .details-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .details-material-name {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .details-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tx-form-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .tx-form-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        @media (max-width: 960px) {
+            .tx-form-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .tx-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =====================================================================
+           AUDIT & REPORT SUB-BARS
+           ===================================================================== */
+        .mode-switch {
+            display: inline-flex;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: #090d16;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+        }
+
+        .stat-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           MODALS & TOAST
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-card-lg {
+            max-width: 780px;
+        }
+
+        .modal-head {
+            padding: 14px 18px;
+            background: var(--bg-input);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-body {
+            padding: 18px;
+        }
+
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: calc(100vw - 36px);
+        }
+
+        .toast-msg {
+            padding: 11px 15px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-success { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+        .toast-warning { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+        .toast-error   { border-color: rgba(244, 63, 94, 0.6); color: #fda4af; }
+
+        /* =====================================================================
+           A4 PRINT STYLES (Clean White Paper + Warehouse Manager Footer)
+           ===================================================================== */
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12pt !important;
+                overflow: visible !important;
+            }
+
+            .no-print, .app-header, .warehouses-bar, .subtabs-bar, .toast-container, .modal-backdrop {
+                display: none !important;
+            }
+
+            .main-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .panel {
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .details-topbar {
+                background: #ffffff !important;
+                border: none !important;
+                border-bottom: 1.5px solid #000000 !important;
+                border-radius: 0 !important;
+                padding: 0 0 8px 0 !important;
+                margin-bottom: 12px !important;
+            }
+
+            .details-material-name {
+                color: #000000 !important;
+                font-size: 16pt !important;
+            }
+
+            .table-wrap {
+                border: 1px solid #000000 !important;
+                border-radius: 0 !important;
+                overflow: visible !important;
+            }
+
+            table.data-table thead th {
+                background: #f1f5f9 !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+
+            table.data-table tbody td {
+                color: #000000 !important;
+                border: 1px solid #475569 !important;
+            }
+
+            .status-pill {
+                background: #f8fafc !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .print-header-box {
+                border-bottom: 2px solid #000000;
+                padding-bottom: 8px;
+                margin-bottom: 12px;
+                text-align: center;
+            }
+
+            .print-footer-sign {
+                margin-top: 28px;
+                padding-top: 14px;
+                border-top: 1px solid #000000;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 24px;
+                font-size: 11.5pt;
+                font-weight: 700;
+                color: #000000;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline SVG Icon Helper Sprite (Zero External Network Dependency) -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+        <symbol id="i-warehouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 13h18"/>
+        </symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </symbol>
+        <symbol id="i-boxes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+        </symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/>
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </symbol>
+        <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </symbol>
+    </svg>
+
+    <!-- =====================================================================
+         TOP APPLICATION BAR
+         ===================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-block">
+                <div class="brand-icon">
+                    <svg width="22" height="22"><use href="#i-warehouse"/></svg>
+                </div>
+                <div>
+                    <div class="brand-title">نظام إدارة المخازن المتكامل</div>
+                    <div class="brand-subtitle">خمسة أقسام مستقلة • أرصدة افتتاحية وحركات تفصيلية</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- Active Staff Switcher & Role Badge -->
+                <div class="staff-pill">
+                    <svg width="15" height="15" style="color: var(--emerald); flex-shrink: 0;"><use href="#i-user"/></svg>
+                    <select id="activeStaffSelect" class="staff-select" onchange="handleSwitchStaff(this.value)" title="المستخدم الحالي"></select>
+                    <span id="activeRoleBadge" class="role-badge role-ADMIN">مسؤول عام</span>
+                </div>
+
+                <!-- Icon-Only Bell & Gear Group (No text labels beside icons) -->
+                <div class="icon-only-group">
+                    <div class="notif-wrapper">
+                        <button id="bellBtn" type="button" class="icon-btn" onclick="toggleNotifications(event)" title="تنبيهات نفاذ المواد والكميات (3 أو أقل)">
+                            <svg id="bellSvg" width="18" height="18"><use href="#i-bell"/></svg>
+                            <span id="bellBadge" class="bell-badge hidden">0</span>
+                        </button>
+
+                        <div id="notifDropdown" class="notif-dropdown hidden">
+                            <div class="notif-header">
+                                <span style="font-size: 12.5px; font-weight: 800;">
+                                    تنبيهات <span id="notifWhName" style="color: var(--accent);">المخزن العام</span>
+                                </span>
+                                <span id="notifCountTag" class="status-pill status-ok">0</span>
+                            </div>
+                            <div id="notifList" class="notif-list"></div>
+                        </div>
+                    </div>
+
+                    <button id="staffGearBtn" type="button" class="icon-btn" onclick="openStaffModal()" title="إدارة الموظفين والصلاحيات">
+                        <svg width="18" height="18"><use href="#i-gear"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE
+         ===================================================================== -->
+    <main class="main-container">
+        <!-- 5 Independent Warehouses Switcher -->
+        <nav id="warehousesBar" class="warehouses-bar no-print" aria-label="أقسام المخازن"></nav>
+
+        <!-- Sub-Navigation Tabs -->
+        <div id="subtabsBar" class="subtabs-bar no-print">
+            <div class="subtabs-group">
+                <button id="tabBtnMaterials" type="button" class="subtab-btn active" onclick="switchSubTab('materials')">
+                    <svg width="15" height="15"><use href="#i-boxes"/></svg>
+                    <span>إدارة المواد</span>
+                </button>
+                <button id="tabBtnInventory" type="button" class="subtab-btn" onclick="switchSubTab('inventory')">
+                    <svg width="15" height="15"><use href="#i-clipboard"/></svg>
+                    <span>الجرد الشهري والسنوي</span>
+                </button>
+                <button id="tabBtnReports" type="button" class="subtab-btn" onclick="switchSubTab('reports')">
+                    <svg width="15" height="15"><use href="#i-chart"/></svg>
+                    <span>التقارير</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             VIEW 1: MATERIALS MANAGEMENT (إدارة المواد)
+             ================================================================= -->
+        <section id="viewMaterials" class="panel">
+            <div class="print-only print-header-box">
+                <div style="font-size: 16pt; font-weight: 800;">كشف جرد مواد المخزن</div>
+                <div style="font-size: 11pt; margin-top: 4px;">
+                    القسم: <strong id="printMatWhName"></strong> | تاريخ الطباعة: <strong id="printMatDate"></strong>
+                </div>
+            </div>
+
+            <div class="panel-header no-print">
+                <div>
+                    <h2 class="panel-title">
+                        <span>إدارة مواد</span>
+                        <span id="currentWhTitleSpan" style="color: var(--accent);">المخزن العام</span>
+                    </h2>
+                    <p class="panel-desc">عرض المواد مع الرصيد الافتتاحي وحركة الوارد والصادر والرصيد الحالي بجانب كل مادة</p>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                        <svg width="15" height="15"><use href="#i-print"/></svg>
+                        <span>طباعة A4</span>
+                    </button>
+                    <button id="addMaterialBtn" type="button" class="btn btn-primary" onclick="openMaterialModal(null)">
+                        <svg width="15" height="15"><use href="#i-plus"/></svg>
+                        <span>إضافة مادة جديدة</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar no-print">
+                <div class="search-box">
+                    <svg width="16" height="16"><use href="#i-search"/></svg>
+                    <input id="materialSearchInput" type="text" class="input" placeholder="ابحث باسم المادة أو الكود أو الوحدة..." oninput="renderMaterialsTable()">
+                </div>
+                <select id="materialStockFilter" class="select filter-select" onchange="renderMaterialsTable()">
+                    <option value="all">جميع المواد</option>
+                    <option value="available">متوفرة (أكثر من 3)</option>
+                    <option value="low">على وشك النفاذ (3 أو أقل)</option>
+                    <option value="out">نافذة (الرصيد = 0)</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 48px; text-align: center;">#</th>
+                            <th>اسم المادة</th>
+                            <th>الكود</th>
+                            <th style="text-align: center;">الوحدة</th>
+                            <th style="text-align: center;">الرصيد الافتتاحي</th>
+                            <th style="text-align: center;">إجمالي الوارد</th>
+                            <th style="text-align: center;">إجمالي الصادر</th>
+                            <th style="text-align: center;">الرصيد الحالي</th>
+                            <th style="text-align: center;">الحالة</th>
+                            <th style="text-align: center;" class="no-print">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materialsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="print-only print-footer-sign">
+                <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
+                <div>التوقيع والختم: ..................................................</div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 2: COMPACT MATERIAL DETAILS (تفاصيل المادة - الاسم فقط في الأعلى)
+             ================================================================= -->
+        <section id="viewMaterialDetails" class="panel hidden">
+            <div class="details-topbar">
+                <div class="details-title-group">
+                    <button type="button" class="btn btn-secondary no-print" onclick="backToMaterialsList()" title="العودة إلى قائمة المواد">
+                        <svg width="15" height="15"><use href="#i-arrow-right"/></svg>
+                        <span>رجوع</span>
+                    </button>
+                    <h2 id="detailMaterialNameOnly" class="details-material-name"></h2>
+                </div>
+
+                <div class="details-actions no-print">
+                    <button id="detailEditBtn" type="button" class="btn btn-secondary" onclick="editSelectedMaterial()">
+                        <svg width="14" height="14"><use href="#i-edit"/></svg>
+                        <span>تعديل المادة</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                        <svg width="14" height="14"><use href="#i-print"/></svg>
+                        <span>طباعة A4</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Movement Form (وارد / صادر) -->
+            <form id="txForm" class="tx-form-box no-print" onsubmit="handleSaveTransaction(event)">
+                <input type="hidden" id="txEditId">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span id="txFormHeading" style="font-size: 13px; font-weight: 800; color: var(--accent);">تسجيل حركة جديدة (وارد / صادر)</span>
+                    <button id="txCancelEditBtn" type="button" class="hidden" style="font-size: 12px; color: var(--text-muted); text-decoration: underline;" onclick="resetTransactionForm()">إلغاء التعديل</button>
+                </div>
+                <div class="tx-form-grid">
+                    <div>
+                        <label class="field-label">نوع الحركة</label>
+                        <select id="txTypeInput" class="select" required>
+                            <option value="IN">وارد (+)</option>
+                            <option value="OUT">صادر (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">الكمية</label>
+                        <input id="txQtyInput" type="number" step="any" min="0.001" class="input" placeholder="0" required>
+                    </div>
+                    <div>
+                        <label class="field-label">التاريخ</label>
+                        <input id="txDateInput" type="date" class="input" required>
+                    </div>
+                    <div>
+                        <label class="field-label">البيان / المرجع</label>
+                        <input id="txNoteInput" type="text" class="input" placeholder="رقم وصل أو جهة الصرف...">
+                    </div>
+                    <div>
+                        <button id="txSubmitBtn" type="submit" class="btn btn-emerald" style="width: 100%;">
+                            <svg width="15" height="15"><use href="#i-plus"/></svg>
+                            <span>حفظ الحركة</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Search & Filter Inside Material Movements -->
+            <div class="toolbar no-print">
+                <div class="search-box">
+                    <svg width="16" height="16"><use href="#i-search"/></svg>
+                    <input id="txSearchInput" type="text" class="input" placeholder="بحث داخل حركات المادة (البيان أو التاريخ أو الكمية)..." oninput="renderMaterialDetailsView()">
+                </div>
+                <select id="txTypeFilter" class="select filter-select" onchange="renderMaterialDetailsView()">
+                    <option value="ALL">جميع الحركات</option>
+                    <option value="IN">حركات الوارد فقط</option>
+                    <option value="OUT">حركات الصادر فقط</option>
+                </select>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 12px; color: var(--text-muted);">من:</span>
+                    <input id="txFromDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()">
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 12px; color: var(--text-muted);">إلى:</span>
+                    <input id="txToDate" type="date" class="input" style="width: auto;" onchange="renderMaterialDetailsView()">
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="resetTxFilters()">مسح الفلاتر</button>
+            </div>
+
+            <!-- Movements Table -->
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 48px; text-align: center;">#</th>
+                            <th style="text-align: center;">التاريخ</th>
+                            <th style="text-align: center;">نوع الحركة</th>
+                            <th style="text-align: center;">الكمية</th>
+                            <th>البيان / الملاحظات</th>
+                            <th style="text-align: center;">الرصيد التراكمي</th>
+                            <th style="text-align: center;" class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="print-only print-footer-sign">
+                <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
+                <div>التوقيع والختم: ..................................................</div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 3: MONTHLY / ANNUAL INVENTORY AUDIT (الجرد الشهري والسنوي)
+             ================================================================= -->
+        <section id="viewInventoryAudit" class="panel hidden">
+            <div class="print-only print-header-box">
+                <div style="font-size: 16pt; font-weight: 800;" id="printAuditHeading">محضر جرد مخزني</div>
+                <div style="font-size: 11pt; margin-top: 4px;">
+                    القسم: <strong id="printAuditWhName"></strong> | الفترة: <strong id="printAuditPeriod"></strong>
+                </div>
+            </div>
+
+            <div class="panel-header no-print">
+                <div>
+                    <h2 class="panel-title">
+                        <span>الجرد الشهري والسنوي —</span>
+                        <span id="auditWhNameSpan" style="color: var(--accent);">المخزن العام</span>
+                    </h2>
+                    <p class="panel-desc">مطابقة الرصيد الدفتري النظامي مع الرصيد الفعلي واحتساب العجز أو الزيادة</p>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                    <div class="mode-switch">
+                        <button id="modeMonthlyBtn" type="button" class="mode-btn active" onclick="setAuditPeriodType('monthly')">جرد شهري</button>
+                        <button id="modeAnnualBtn" type="button" class="mode-btn" onclick="setAuditPeriodType('annual')">جرد سنوي</button>
+                    </div>
+                    <input id="auditYearInput" type="number" min="2000" max="2099" class="input" style="width: 96px;" onchange="renderInventoryAudit()">
+                    <select id="auditMonthSelect" class="select" style="width: 130px;" onchange="renderInventoryAudit()">
+                        <option value="01">يناير (01)</option>
+                        <option value="02">فبراير (02)</option>
+                        <option value="03">مارس (03)</option>
+                        <option value="04">أبريل (04)</option>
+                        <option value="05">مايو (05)</option>
+                        <option value="06">يونيو (06)</option>
+                        <option value="07">يوليو (07)</option>
+                        <option value="08">أغسطس (08)</option>
+                        <option value="09">سبتمبر (09)</option>
+                        <option value="10">أكتوبر (10)</option>
+                        <option value="11">نوفمبر (11)</option>
+                        <option value="12">ديسمبر (12)</option>
+                    </select>
+                    <button id="saveAuditBtn" type="button" class="btn btn-emerald" onclick="saveAuditRecord()">حفظ واعتماد الجرد</button>
+                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                        <svg width="15" height="15"><use href="#i-print"/></svg>
+                        <span>طباعة المحضر A4</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">عدد المواد المجردة</div>
+                    <div id="auditTotalItems" class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">مجموع الرصيد الدفتري</div>
+                    <div id="auditBookSum" class="stat-value" style="color: var(--sky);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي الفروقات الزائدة (+)</div>
+                    <div id="auditSurplusSum" class="stat-value" style="color: var(--emerald);">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي حالات العجز (-)</div>
+                    <div id="auditShortageSum" class="stat-value" style="color: #fda4af;">0</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 48px; text-align: center;">#</th>
+                            <th>اسم المادة</th>
+                            <th>الكود</th>
+                            <th style="text-align: center;">الوحدة</th>
+                            <th style="text-align: center;">الرصيد الدفتري</th>
+                            <th style="text-align: center; width: 150px;">الرصيد الفعلي</th>
+                            <th style="text-align: center;">الفرق</th>
+                            <th style="text-align: center;">نتيجة المطابقة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="print-only print-footer-sign">
+                <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
+                <div>لجنة الجرد / التوقيع والختم: ..................................................</div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 4: REPORTS (التقارير)
+             ================================================================= -->
+        <section id="viewReports" class="panel hidden">
+            <div class="print-only print-header-box">
+                <div style="font-size: 16pt; font-weight: 800;" id="printReportTitle">تقرير مخزني</div>
+                <div style="font-size: 11pt; margin-top: 4px;">
+                    النطاق: <strong id="printReportScope"></strong> | التاريخ: <strong id="printReportDate"></strong>
+                </div>
+            </div>
+
+            <div class="panel-header no-print">
+                <div>
+                    <h2 class="panel-title">التقارير المخزنية</h2>
+                    <p class="panel-desc">تقارير حركة المخزن، المواد النافذة والتي على وشك النفاذ (3 أو أقل)، وملخص الأرصدة</p>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" onclick="exportReportCsv()">
+                        <svg width="15" height="15"><use href="#i-download"/></svg>
+                        <span>تصدير CSV</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">
+                        <svg width="15" height="15"><use href="#i-print"/></svg>
+                        <span>طباعة التقرير A4</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar no-print">
+                <select id="reportTypeSelect" class="select filter-select" style="min-width: 220px;" onchange="renderReports()">
+                    <option value="balances">تقرير ملخص الأرصدة</option>
+                    <option value="low_out">تقرير المواد النافذة وعلى وشك النفاذ (≤ 3)</option>
+                    <option value="movements">تقرير حركة الوارد والصادر</option>
+                </select>
+                <select id="reportScopeSelect" class="select filter-select" onchange="renderReports()">
+                    <option value="current">المخزن النشط حالياً</option>
+                    <option value="all">جميع المخازن الخمسة</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead id="reportThead"></thead>
+                    <tbody id="reportTbody"></tbody>
+                </table>
+            </div>
+
+            <div class="print-only print-footer-sign">
+                <div>اسم مسؤول المخازن: <span class="print-mgr-name">..................................................</span></div>
+                <div>التوقيع والختم: ..................................................</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         MODAL 1: ADD / EDIT MATERIAL (إضافة / تعديل مادة)
+         ================================================================= -->
+    <div id="materialModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeMaterialModal()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <span id="materialModalTitle" class="modal-title">إضافة مادة جديدة</span>
+                <button type="button" onclick="closeMaterialModal()" title="إغلاق">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <form id="materialForm" class="modal-body" onsubmit="handleSaveMaterial(event)">
+                <input type="hidden" id="matEditId">
+                <div class="field-group">
+                    <label class="field-label">اسم المادة *</label>
+                    <input id="matNameInput" type="text" class="input" required placeholder="مثال: فلتر زيت محرك">
+                </div>
+                <div class="grid-2">
+                    <div class="field-group">
+                        <label class="field-label">كود المادة</label>
+                        <input id="matCodeInput" type="text" class="input mono" placeholder="يُولّد تلقائياً إذا تُرك فارغاً">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">وحدة القياس *</label>
+                        <input id="matUnitInput" type="text" class="input" required placeholder="قطعة، لتر، كرتون، متر...">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">الرصيد الافتتاحي *</label>
+                    <input id="matOpeningInput" type="number" step="any" min="0" class="input" required value="0">
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" onclick="closeMaterialModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ المادة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: STAFF & PERMISSIONS SETTINGS (إدارة الموظفين والصلاحيات)
+         ================================================================= -->
+    <div id="staffModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeStaffModal()">
+        <div class="modal-card modal-card-lg">
+            <div class="modal-head">
+                <span class="modal-title">
+                    <svg width="17" height="17" style="color: var(--accent);"><use href="#i-gear"/></svg>
+                    <span>إدارة الموظفين والصلاحيات وتذييل الطباعة</span>
+                </span>
+                <button type="button" onclick="closeStaffModal()" title="إغلاق">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Warehouse Manager Name for Print Footer -->
+                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 16px;">
+                    <label class="field-label" style="color: var(--accent);">اسم مسؤول المخازن (يظهر في نهاية كل ورقة طباعة A4)</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input id="mgrNameInput" type="text" class="input" style="flex: 1 1 220px;" placeholder="أدخل اسم مسؤول المخازن...">
+                        <button type="button" class="btn btn-primary" onclick="saveManagerPrintName()">حفظ اسم المسؤول</button>
+                    </div>
+                </div>
+
+                <!-- Add / Edit Staff Member Form -->
+                <form id="staffForm" onsubmit="handleSaveStaff(event)" style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 16px;">
+                    <input type="hidden" id="staffEditId">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span id="staffFormHeading" style="font-size: 13px; font-weight: 800;">إضافة موظف جديد</span>
+                        <button id="staffCancelEditBtn" type="button" class="hidden" style="font-size: 12px; color: var(--text-muted); text-decoration: underline;" onclick="resetStaffForm()">إلغاء التعديل</button>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field-group">
+                            <label class="field-label">اسم الموظف *</label>
+                            <input id="staffNameInput" type="text" class="input" required placeholder="مثال: أحمد كريم">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">الصلاحية *</label>
+                            <select id="staffRoleInput" class="select" required>
+                                <option value="VIEW">مشاهدة</option>
+                                <option value="ADD">إضافة بيانات</option>
+                                <option value="ADMIN">مسؤول عام</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                        <button type="submit" class="btn btn-emerald">حفظ الموظف</button>
+                    </div>
+                </form>
+
+                <!-- Registered Staff Table -->
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الموظف</th>
+                                <th style="text-align: center;">الصلاحية</th>
+                                <th style="text-align: center;">الحالة</th>
+                                <th style="text-align: center;">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: CUSTOM CONFIRMATION MODAL (No window.confirm)
+         ================================================================= -->
+    <div id="confirmModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeConfirmModal(false)">
+        <div class="modal-card" style="max-width: 420px;">
+            <div class="modal-head">
+                <span class="modal-title" style="color: #fda4af;">تأكيد الإجراء</span>
+                <button type="button" onclick="closeConfirmModal(false)">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessageText" style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px;"></p>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeConfirmModal(false)">إلغاء</button>
+                    <button type="button" class="btn btn-danger-soft" onclick="closeConfirmModal(true)">تأكيد الحذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container no-print"></div>
+
+    <!-- =====================================================================
+         JAVASCRIPT APPLICATION ENGINE (SAFE, MODULAR, ZERO EXTERNAL DEPS)
+         ===================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Five Completely Independent Warehouses
+            const WAREHOUSES = [
+                { id: 'general',   name: 'المخزن العام', prefix: 'GEN' },
+                { id: 'machinery', name: 'مخزن الآليات', prefix: 'MCH' },
+                { id: 'pumps',     name: 'مخزن المضخات', prefix: 'PMP' },
+                { id: 'oils',      name: 'مخزن الزيوت',  prefix: 'OIL' },
+                { id: 'plants',    name: 'مخزن المعامل', prefix: 'PLT' }
+            ];
+
+            const ROLE_META = {
+                VIEW:  { label: 'مشاهدة',        cls: 'role-VIEW' },
+                ADD:   { label: 'إضافة بيانات', cls: 'role-ADD' },
+                ADMIN: { label: 'مسؤول عام',     cls: 'role-ADMIN' }
+            };
+
+            const STORAGE_KEYS = {
+                WAREHOUSES: 'wms_v2_warehouses_data',
+                AUDITS:     'wms_v2_audits_data',
+                STAFF:      'wms_v2_staff_data',
+                MANAGER:    'wms_v2_manager_name'
+            };
+
+            // In-memory fallback store so app never crashes even if localStorage is blocked
+            const memoryFallback = {};
+
+            function safeStorageGet(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (_err) {
+                    return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+                }
+            }
+
+            function safeStorageSet(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (_err) {
+                    memoryFallback[key] = value;
+                }
+            }
+
+            function createEmptyWarehouses() {
+                return {
+                    general: [],
+                    machinery: [],
+                    pumps: [],
+                    oils: [],
+                    plants: []
+                };
+            }
+
+            function createDefaultStaff() {
+                return {
+                    activeId: 'staff-admin-1',
+                    members: [
+                        { id: 'staff-admin-1', name: 'مسؤول النظام', role: 'ADMIN', active: true }
+                    ]
+                };
+            }
+
+            // Application State
+            let state = {
+                warehouses: createEmptyWarehouses(),
+                audits: {},
+                staff: createDefaultStaff(),
+                managerName: '',
+                activeWarehouseId: 'general',
+                activeSubTab: 'materials', // 'materials' | 'details' | 'inventory' | 'reports'
+                selectedMaterialId: null,
+                auditPeriodType: 'monthly', // 'monthly' | 'annual'
+                confirmResolver: null
+            };
+
+            function getWarehouseById(id) {
+                return WAREHOUSES.find(w => w.id === id) || WAREHOUSES[0];
+            }
+
+            function getWarehouseMaterials(whId = state.activeWarehouseId) {
+                if (!Array.isArray(state.warehouses[whId])) {
+                    state.warehouses[whId] = [];
+                }
+                return state.warehouses[whId];
+            }
+
+            function roundNum(val) {
+                const n = Number(val);
+                if (!Number.isFinite(n)) return 0;
+                return Math.round(n * 1000) / 1000;
+            }
+
+            function fmtNum(val) {
+                const r = roundNum(val);
+                return Number.isInteger(r) ? String(r) : String(r);
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // 2. Load & Persist State Safely
+            function loadState() {
+                try {
+                    const rawWh = safeStorageGet(STORAGE_KEYS.WAREHOUSES);
+                    if (rawWh) {
+                        const parsed = JSON.parse(rawWh);
+                        const clean = createEmptyWarehouses();
+                        WAREHOUSES.forEach(w => {
+                            if (Array.isArray(parsed?.[w.id])) {
+                                clean[w.id] = parsed[w.id].map(m => ({
+                                    id: String(m.id || ('mat-' + Math.random().toString(36).slice(2, 9))),
+                                    name: String(m.name || 'مادة بدون اسم'),
+                                    code: String(m.code || ''),
+                                    unit: String(m.unit || 'قطعة'),
+                                    openingBalance: roundNum(m.openingBalance),
+                                    transactions: Array.isArray(m.transactions) ? m.transactions.map(t => ({
+                                        id: String(t.id || ('tx-' + Math.random().toString(36).slice(2, 9))),
+                                        type: t.type === 'OUT' ? 'OUT' : 'IN',
+                                        qty: Math.max(0, roundNum(t.qty)),
+                                        date: String(t.date || getTodayIso()),
+                                        note: String(t.note || '')
+                                    })) : []
+                                }));
+                            }
+                        });
+                        state.warehouses = clean;
+                    } else {
+                        state.warehouses = createEmptyWarehouses();
+                        saveWarehouses();
+                    }
+                } catch (_e) {
+                    state.warehouses = createEmptyWarehouses();
+                }
+
+                try {
+                    const rawAudits = safeStorageGet(STORAGE_KEYS.AUDITS);
+                    state.audits = rawAudits ? (JSON.parse(rawAudits) || {}) : {};
+                } catch (_e) {
+                    state.audits = {};
+                }
+
+                try {
+                    const rawStaff = safeStorageGet(STORAGE_KEYS.STAFF);
+                    if (rawStaff) {
+                        const parsedStaff = JSON.parse(rawStaff);
+                        if (Array.isArray(parsedStaff?.members) && parsedStaff.members.length > 0) {
+                            const activeMembers = parsedStaff.members.filter(m => m.active !== false);
+                            const validActiveId = activeMembers.some(m => m.id === parsedStaff.activeId)
+                                ? parsedStaff.activeId
+                                : (activeMembers[0]?.id || parsedStaff.members[0].id);
+                            state.staff = {
+                                activeId: validActiveId,
+                                members: parsedStaff.members.map(m => ({
+                                    id: String(m.id),
+                                    name: String(m.name || 'موظف'),
+                                    role: ['VIEW', 'ADD', 'ADMIN'].includes(m.role) ? m.role : 'VIEW',
+                                    active: m.active !== false
+                                }))
+                            };
+                        }
+                    }
+                } catch (_e) {
+                    state.staff = createDefaultStaff();
+                }
+
+                const rawMgr = safeStorageGet(STORAGE_KEYS.MANAGER);
+                state.managerName = rawMgr ? String(rawMgr) : '';
+                syncManagerPrintLabels();
+            }
+
+            function saveWarehouses() {
+                safeStorageSet(STORAGE_KEYS.WAREHOUSES, JSON.stringify(state.warehouses));
+                updateNotificationsUI();
+                renderWarehouseTabs();
+            }
+
+            function saveAudits() {
+                safeStorageSet(STORAGE_KEYS.AUDITS, JSON.stringify(state.audits));
+            }
+
+            function saveStaff() {
+                safeStorageSet(STORAGE_KEYS.STAFF, JSON.stringify(state.staff));
+            }
+
+            function getTodayIso() {
+                const d = new Date();
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            // 3. Toast & Confirmation Helpers (Zero alert/confirm calls)
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const el = document.createElement('div');
+                el.className = `toast-msg toast-${type}`;
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => el.remove(), 260);
+                }, 3400);
+            }
+
+            function askConfirmation(message) {
+                return new Promise(resolve => {
+                    state.confirmResolver = resolve;
+                    document.getElementById('confirmMessageText').textContent = message;
+                    document.getElementById('confirmModal').classList.remove('hidden');
+                });
+            }
+
+            window.closeConfirmModal = function (confirmed) {
+                document.getElementById('confirmModal').classList.add('hidden');
+                const resolver = state.confirmResolver;
+                state.confirmResolver = null;
+                if (typeof resolver === 'function') {
+                    resolver(Boolean(confirmed));
+                }
+            };
+
+            // 4. Staff & Permissions Logic (مشاهدة | إضافة بيانات | مسؤول عام)
+            function getCurrentStaff() {
+                const active = state.staff.members.filter(m => m.active !== false);
+                const current = active.find(m => m.id === state.staff.activeId) || active[0];
+                return current || { id: 'default-view', name: 'مشاهد', role: 'VIEW', active: true };
+            }
+
+            function canAdd() {
+                const role = getCurrentStaff().role;
+                return role === 'ADD' || role === 'ADMIN';
+            }
+
+            function isAdmin() {
+                return getCurrentStaff().role === 'ADMIN';
+            }
+
+            function requirePermission(level, actionName) {
+                const current = getCurrentStaff();
+                if (level === 'ADMIN' && current.role !== 'ADMIN') {
+                    showToast(`الصلاحية الحالية (${ROLE_META[current.role]?.label}) لا تسمح بـ${actionName} — يتطلب (مسؤول عام)`, 'error');
+                    return false;
+                }
+                if (level === 'ADD' && !canAdd()) {
+                    showToast(`الصلاحية الحالية (مشاهدة) لا تسمح بـ${actionName} — يتطلب (إضافة بيانات) أو (مسؤول عام)`, 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            function renderStaffSwitcher() {
+                const select = document.getElementById('activeStaffSelect');
+                const badge = document.getElementById('activeRoleBadge');
+                const activeMembers = state.staff.members.filter(m => m.active !== false);
+                const current = getCurrentStaff();
+
+                select.innerHTML = '';
+                activeMembers.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    opt.textContent = m.name;
+                    opt.selected = m.id === current.id;
+                    select.appendChild(opt);
+                });
+
+                const meta = ROLE_META[current.role] || ROLE_META.VIEW;
+                badge.textContent = meta.label;
+                badge.className = `role-badge ${meta.cls}`;
+            }
+
+            window.handleSwitchStaff = function (staffId) {
+                const target = state.staff.members.find(m => m.id === staffId && m.active !== false);
+                if (!target) return;
+                state.staff.activeId = target.id;
+                saveStaff();
+                renderStaffSwitcher();
+                showToast(`المستخدم النشط: ${target.name} (${ROLE_META[target.role]?.label})`);
+            };
+
+            window.openStaffModal = function () {
+                if (!requirePermission('ADMIN', 'إدارة الموظفين والصلاحيات')) return;
+                document.getElementById('mgrNameInput').value = state.managerName;
+                resetStaffForm();
+                renderStaffTable();
+                document.getElementById('staffModal').classList.remove('hidden');
+            };
+
+            window.closeStaffModal = function () {
+                document.getElementById('staffModal').classList.add('hidden');
+            };
+
+            window.saveManagerPrintName = function () {
+                state.managerName = document.getElementById('mgrNameInput').value.trim();
+                safeStorageSet(STORAGE_KEYS.MANAGER, state.managerName);
+                syncManagerPrintLabels();
+                showToast('تم حفظ اسم مسؤول المخازن لأوراق الطباعة');
+            };
+
+            function syncManagerPrintLabels() {
+                const text = state.managerName
+                    ? state.managerName
+                    : '..................................................';
+                document.querySelectorAll('.print-mgr-name').forEach(node => {
+                    node.textContent = text;
+                });
+            }
+
+            window.resetStaffForm = function () {
+                document.getElementById('staffForm').reset();
+                document.getElementById('staffEditId').value = '';
+                document.getElementById('staffRoleInput').value = 'VIEW';
+                document.getElementById('staffFormHeading').textContent = 'إضافة موظف جديد';
+                document.getElementById('staffCancelEditBtn').classList.add('hidden');
+            };
+
+            window.editStaffRow = function (id) {
+                if (!requirePermission('ADMIN', 'تعديل موظف')) return;
+                const member = state.staff.members.find(m => m.id === id);
+                if (!member) return;
+                document.getElementById('staffEditId').value = member.id;
+                document.getElementById('staffNameInput').value = member.name;
+                document.getElementById('staffRoleInput').value = member.role;
+                document.getElementById('staffFormHeading').textContent = `تعديل صلاحية: ${member.name}`;
+                document.getElementById('staffCancelEditBtn').classList.remove('hidden');
+            };
+
+            window.handleSaveStaff = function (e) {
+                e.preventDefault();
+                if (!requirePermission('ADMIN', 'حفظ بيانات الموظف')) return;
+
+                const editId = document.getElementById('staffEditId').value;
+                const name = document.getElementById('staffNameInput').value.trim();
+                const role = document.getElementById('staffRoleInput').value;
+                if (!name) return;
+
+                if (editId) {
+                    const idx = state.staff.members.findIndex(m => m.id === editId);
+                    if (idx !== -1) {
+                        state.staff.members[idx].name = name;
+                        state.staff.members[idx].role = role;
+                        showToast('تم تحديث بيانات وصلاحية الموظف');
+                    }
+                } else {
+                    state.staff.members.push({
+                        id: 'staff-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        name,
+                        role,
+                        active: true
+                    });
+                    showToast('تمت إضافة الموظف بنجاح');
+                }
+
+                saveStaff();
+                resetStaffForm();
+                renderStaffTable();
+                renderStaffSwitcher();
+            };
+
+            window.deleteStaffRow = async function (id) {
+                if (!requirePermission('ADMIN', 'حذف موظف')) return;
+                const target = state.staff.members.find(m => m.id === id);
+                if (!target) return;
+
+                const adminsCount = state.staff.members.filter(m => m.role === 'ADMIN').length;
+                if (target.role === 'ADMIN' && adminsCount <= 1) {
+                    showToast('لا يمكن حذف المسؤول العام الوحيد في النظام', 'warning');
+                    return;
+                }
+
+                const ok = await askConfirmation(`هل تريد حذف الموظف "${target.name}"؟`);
+                if (!ok) return;
+
+                state.staff.members = state.staff.members.filter(m => m.id !== id);
+                if (state.staff.activeId === id && state.staff.members.length > 0) {
+                    state.staff.activeId = state.staff.members[0].id;
+                }
+                saveStaff();
+                renderStaffTable();
+                renderStaffSwitcher();
+                showToast('تم حذف الموظف');
+            };
+
+            function renderStaffTable() {
+                const tbody = document.getElementById('staffTableBody');
+                tbody.innerHTML = '';
+                state.staff.members.forEach(m => {
+                    const meta = ROLE_META[m.role] || ROLE_META.VIEW;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 700;">${escapeHtml(m.name)}</td>
+                        <td style="text-align: center;"><span class="role-badge ${meta.cls}">${meta.label}</span></td>
+                        <td style="text-align: center;"><span class="status-pill status-ok">نشط</span></td>
+                        <td style="text-align: center;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn-icon-sm btn-edit" onclick="editStaffRow('${m.id}')" title="تعديل">
+                                    <svg width="14" height="14"><use href="#i-edit"/></svg>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-del" onclick="deleteStaffRow('${m.id}')" title="حذف">
+                                    <svg width="14" height="14"><use href="#i-trash"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // 5. Balance Calculations & Per-Warehouse Bell Alerts (0 = نافذة, <= 3 = على وشك النفاذ)
+            function computeMaterialMetrics(mat) {
+                let totalIn = 0;
+                let totalOut = 0;
+                const txs = Array.isArray(mat.transactions) ? mat.transactions : [];
+                txs.forEach(tx => {
+                    const q = roundNum(tx.qty);
+                    if (tx.type === 'OUT') {
+                        totalOut = roundNum(totalOut + q);
+                    } else {
+                        totalIn = roundNum(totalIn + q);
+                    }
+                });
+                const opening = roundNum(mat.openingBalance);
+                const currentBalance = roundNum(opening + totalIn - totalOut);
+                return {
+                    opening,
+                    totalIn,
+                    totalOut,
+                    currentBalance
+                };
+            }
+
+            function getWarehouseAlerts(whId = state.activeWarehouseId) {
+                const mats = getWarehouseMaterials(whId);
+                const alerts = [];
+                mats.forEach(mat => {
+                    const { currentBalance } = computeMaterialMetrics(mat);
+                    if (currentBalance <= 0) {
+                        alerts.push({
+                            materialId: mat.id,
+                            name: mat.name,
+                            balance: currentBalance,
+                            level: 'out',
+                            message: `نفاذ كمية المادة "${mat.name}" (الرصيد: ${fmtNum(currentBalance)})`
+                        });
+                    } else if (currentBalance <= 3) {
+                        alerts.push({
+                            materialId: mat.id,
+                            name: mat.name,
+                            balance: currentBalance,
+                            level: 'low',
+                            message: `المادة "${mat.name}" على وشك النفاذ (المتبقي: ${fmtNum(currentBalance)})`
+                        });
+                    }
+                });
+                return alerts;
+            }
+
+            function updateNotificationsUI() {
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const alerts = getWarehouseAlerts(state.activeWarehouseId);
+                const bellBtn = document.getElementById('bellBtn');
+                const bellSvg = document.getElementById('bellSvg');
+                const bellBadge = document.getElementById('bellBadge');
+                const notifWhName = document.getElementById('notifWhName');
+                const notifCountTag = document.getElementById('notifCountTag');
+                const notifList = document.getElementById('notifList');
+
+                notifWhName.textContent = wh.name;
+
+                if (alerts.length > 0) {
+                    bellBadge.textContent = String(alerts.length);
+                    bellBadge.classList.remove('hidden');
+                    bellSvg.classList.add('bell-ringing');
+                    bellBtn.style.borderColor = 'rgba(244, 63, 94, 0.55)';
+                    notifCountTag.textContent = `${alerts.length} تنبيه`;
+                    notifCountTag.className = 'status-pill status-out';
+                } else {
+                    bellBadge.classList.add('hidden');
+                    bellSvg.classList.remove('bell-ringing');
+                    bellBtn.style.borderColor = '';
+                    notifCountTag.textContent = 'سليم';
+                    notifCountTag.className = 'status-pill status-ok';
+                }
+
+                notifList.innerHTML = '';
+                if (alerts.length === 0) {
+                    notifList.innerHTML = `<div style="padding: 20px; text-align: center; font-size: 12.5px; color: var(--text-muted);">لا توجد مواد نافذة أو على وشك النفاذ (≤ 3) في ${escapeHtml(wh.name)}</div>`;
+                    return;
+                }
+
+                alerts.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'notif-item';
+                    const isOut = item.level === 'out';
+                    div.innerHTML = `
+                        <div>
+                            <div style="font-size: 12.5px; font-weight: 800; color: ${isOut ? '#fda4af' : 'var(--accent)'};">
+                                ${isOut ? 'تنبيه نفاذ كمية' : 'تنبيه قرب النفاذ (≤ 3)'}
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${escapeHtml(item.message)}</div>
+                        </div>
+                        <span class="status-pill ${isOut ? 'status-out' : 'status-low'}">${fmtNum(item.balance)}</span>
+                    `;
+                    div.addEventListener('click', () => {
+                        document.getElementById('notifDropdown').classList.add('hidden');
+                        openMaterialDetails(item.materialId);
+                    });
+                    notifList.appendChild(div);
+                });
+            }
+
+            window.toggleNotifications = function (event) {
+                event.stopPropagation();
+                const dd = document.getElementById('notifDropdown');
+                dd.classList.toggle('hidden');
+                if (!dd.classList.contains('hidden')) {
+                    updateNotificationsUI();
+                }
+            };
+
+            document.addEventListener('click', function (event) {
+                const dd = document.getElementById('notifDropdown');
+                const btn = document.getElementById('bellBtn');
+                if (dd && !dd.classList.contains('hidden') && !dd.contains(event.target) && !btn.contains(event.target)) {
+                    dd.classList.add('hidden');
+                }
+            });
+
+            // 6. Warehouse Tabs & Sub-Tabs Navigation
+            function renderWarehouseTabs() {
+                const nav = document.getElementById('warehousesBar');
+                nav.innerHTML = '';
+
+                WAREHOUSES.forEach(wh => {
+                    const count = getWarehouseMaterials(wh.id).length;
+                    const alertsCount = getWarehouseAlerts(wh.id).length;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `wh-tab ${wh.id === state.activeWarehouseId ? 'active' : ''}`;
+                    btn.onclick = () => selectWarehouse(wh.id);
+                    btn.innerHTML = `
+                        <span class="wh-tab-left">
+                            <svg width="16" height="16" style="flex-shrink: 0;"><use href="#i-warehouse"/></svg>
+                            <span class="wh-tab-name">${escapeHtml(wh.name)}</span>
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;">
+                            ${alertsCount > 0 ? `<span style="width: 8px; height: 8px; border-radius: 50%; background: var(--rose); display: inline-block;"></span>` : ''}
+                            <span class="wh-count-pill">${count}</span>
+                        </span>
+                    `;
+                    nav.appendChild(btn);
+                });
+            }
+
+            function selectWarehouse(whId) {
+                state.activeWarehouseId = whId;
+                state.selectedMaterialId = null;
+                if (state.activeSubTab === 'details') {
+                    state.activeSubTab = 'materials';
+                }
+                document.getElementById('notifDropdown').classList.add('hidden');
+                renderWarehouseTabs();
+                updateNotificationsUI();
+                refreshActiveView();
+            }
+
+            window.switchSubTab = function (tabName) {
+                state.activeSubTab = tabName;
+                if (tabName !== 'details') {
+                    state.selectedMaterialId = null;
+                }
+                refreshActiveView();
+            };
+
+            function refreshActiveView() {
+                const wh = getWarehouseById(state.activeWarehouseId);
+                document.getElementById('currentWhTitleSpan').textContent = wh.name;
+                document.getElementById('auditWhNameSpan').textContent = wh.name;
+
+                // Update subtab buttons active state
+                const isAudit = state.activeSubTab === 'inventory';
+                const isReports = state.activeSubTab === 'reports';
+                const isMaterials = state.activeSubTab === 'materials' || state.activeSubTab === 'details';
+
+                document.getElementById('tabBtnMaterials').classList.toggle('active', isMaterials);
+                document.getElementById('tabBtnInventory').classList.toggle('active', isAudit);
+                document.getElementById('tabBtnReports').classList.toggle('active', isReports);
+
+                document.getElementById('viewMaterials').classList.toggle('hidden', state.activeSubTab !== 'materials');
+                document.getElementById('viewMaterialDetails').classList.toggle('hidden', state.activeSubTab !== 'details');
+                document.getElementById('viewInventoryAudit').classList.toggle('hidden', state.activeSubTab !== 'inventory');
+                document.getElementById('viewReports').classList.toggle('hidden', state.activeSubTab !== 'reports');
+
+                if (state.activeSubTab === 'materials') {
+                    renderMaterialsTable();
+                } else if (state.activeSubTab === 'details') {
+                    renderMaterialDetailsView();
+                } else if (state.activeSubTab === 'inventory') {
+                    renderInventoryAudit();
+                } else if (state.activeSubTab === 'reports') {
+                    renderReports();
+                }
+            }
+
+            // 7. Materials List & CRUD (إدارة المواد)
+            window.renderMaterialsTable = function () {
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const query = (document.getElementById('materialSearchInput').value || '').trim().toLowerCase();
+                const filter = document.getElementById('materialStockFilter').value;
+
+                document.getElementById('printMatWhName').textContent = wh.name;
+                document.getElementById('printMatDate').textContent = getTodayIso();
+
+                const rows = mats
+                    .map(mat => ({ mat, metrics: computeMaterialMetrics(mat) }))
+                    .filter(({ mat, metrics }) => {
+                        const matchesQuery = !query ||
+                            mat.name.toLowerCase().includes(query) ||
+                            mat.code.toLowerCase().includes(query) ||
+                            mat.unit.toLowerCase().includes(query);
+                        if (!matchesQuery) return false;
+
+                        if (filter === 'out') return metrics.currentBalance <= 0;
+                        if (filter === 'low') return metrics.currentBalance > 0 && metrics.currentBalance <= 3;
+                        if (filter === 'available') return metrics.currentBalance > 3;
+                        return true;
+                    });
+
+                const tbody = document.getElementById('materialsTableBody');
+                tbody.innerHTML = '';
+
+                if (rows.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="10">
+                                <div class="empty-state">
+                                    لا توجد مواد مطابقة في ${escapeHtml(wh.name)}. يمكنك إضافة مادة جديدة من الزر بالأعلى.
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                rows.forEach(({ mat, metrics }, idx) => {
+                    let statusHtml = `<span class="status-pill status-ok">متوفر</span>`;
+                    let balColor = 'var(--emerald)';
+
+                    if (metrics.currentBalance <= 0) {
+                        statusHtml = `<span class="status-pill status-out">نافذ</span>`;
+                        balColor = '#fda4af';
+                    } else if (metrics.currentBalance <= 3) {
+                        statusHtml = `<span class="status-pill status-low">على وشك النفاذ</span>`;
+                        balColor = 'var(--accent)';
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="num-cell" style="color: var(--text-muted);">${idx + 1}</td>
+                        <td style="font-weight: 800; color: var(--text-primary);">${escapeHtml(mat.name)}</td>
+                        <td class="mono" style="color: var(--text-muted); font-size: 12px;">${escapeHtml(mat.code)}</td>
+                        <td style="text-align: center; color: var(--text-secondary);">${escapeHtml(mat.unit)}</td>
+                        <td class="num-cell" style="color: var(--sky);">${fmtNum(metrics.opening)}</td>
+                        <td class="num-cell" style="color: var(--emerald);">${fmtNum(metrics.totalIn)}</td>
+                        <td class="num-cell" style="color: #fda4af;">${fmtNum(metrics.totalOut)}</td>
+                        <td class="num-cell" style="color: ${balColor}; font-size: 14px;">${fmtNum(metrics.currentBalance)}</td>
+                        <td style="text-align: center;">${statusHtml}</td>
+                        <td style="text-align: center;" class="no-print">
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="btn-icon-sm btn-view" onclick="openMaterialDetails('${mat.id}')" title="تفاصيل وحركة المادة">
+                                    <svg width="15" height="15"><use href="#i-eye"/></svg>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-edit" onclick="openMaterialModal('${mat.id}')" title="تعديل المادة">
+                                    <svg width="14" height="14"><use href="#i-edit"/></svg>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-del" onclick="deleteMaterialRow('${mat.id}')" title="حذف المادة">
+                                    <svg width="14" height="14"><use href="#i-trash"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            };
+
+            window.openMaterialModal = function (materialId = null) {
+                if (materialId) {
+                    if (!requirePermission('ADMIN', 'تعديل المادة')) return;
+                } else {
+                    if (!requirePermission('ADD', 'إضافة مادة جديدة')) return;
+                }
+
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+
+                document.getElementById('materialForm').reset();
+                document.getElementById('matEditId').value = '';
+
+                if (materialId) {
+                    const mat = mats.find(m => m.id === materialId);
+                    if (!mat) return;
+                    document.getElementById('materialModalTitle').textContent = `تعديل مادة — ${wh.name}`;
+                    document.getElementById('matEditId').value = mat.id;
+                    document.getElementById('matNameInput').value = mat.name;
+                    document.getElementById('matCodeInput').value = mat.code;
+                    document.getElementById('matUnitInput').value = mat.unit;
+                    document.getElementById('matOpeningInput').value = fmtNum(mat.openingBalance);
+                } else {
+                    const nextNum = String(mats.length + 1).padStart(3, '0');
+                    document.getElementById('materialModalTitle').textContent = `إضافة مادة جديدة — ${wh.name}`;
+                    document.getElementById('matCodeInput').value = `${wh.prefix}-${nextNum}`;
+                    document.getElementById('matUnitInput').value = 'قطعة';
+                    document.getElementById('matOpeningInput').value = '0';
+                }
+
+                document.getElementById('materialModal').classList.remove('hidden');
+                document.getElementById('matNameInput').focus();
+            };
+
+            window.closeMaterialModal = function () {
+                document.getElementById('materialModal').classList.add('hidden');
+            };
+
+            window.handleSaveMaterial = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('matEditId').value;
+                if (editId) {
+                    if (!requirePermission('ADMIN', 'تعديل المادة')) return;
+                } else {
+                    if (!requirePermission('ADD', 'إضافة مادة')) return;
+                }
+
+                const name = document.getElementById('matNameInput').value.trim();
+                const code = document.getElementById('matCodeInput').value.trim();
+                const unit = document.getElementById('matUnitInput').value.trim() || 'قطعة';
+                const openingBalance = Math.max(0, roundNum(document.getElementById('matOpeningInput').value));
+
+                if (!name) return;
+
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const wh = getWarehouseById(state.activeWarehouseId);
+
+                if (editId) {
+                    const idx = mats.findIndex(m => m.id === editId);
+                    if (idx !== -1) {
+                        mats[idx].name = name;
+                        mats[idx].code = code || mats[idx].code;
+                        mats[idx].unit = unit;
+                        mats[idx].openingBalance = openingBalance;
+                        saveWarehouses();
+                        refreshActiveView();
+                        showToast('تم تعديل بيانات المادة بنجاح');
+                    }
+                } else {
+                    const autoCode = code || `${wh.prefix}-${String(mats.length + 1).padStart(3, '0')}`;
+                    const newMat = {
+                        id: 'mat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        name,
+                        code: autoCode,
+                        unit,
+                        openingBalance,
+                        transactions: []
+                    };
+                    mats.push(newMat);
+                    saveWarehouses();
+                    renderMaterialsTable();
+                    showToast('تمت إضافة المادة بالرصيد الافتتاحي');
+
+                    const { currentBalance } = computeMaterialMetrics(newMat);
+                    if (currentBalance <= 0) {
+                        showToast(`تنبيه: المادة "${name}" رصيدها الحالي 0 (نافذة)`, 'error');
+                    } else if (currentBalance <= 3) {
+                        showToast(`تنبيه: المادة "${name}" على وشك النفاذ (المتبقي: ${fmtNum(currentBalance)})`, 'warning');
+                    }
+                }
+
+                closeMaterialModal();
+            };
+
+            window.deleteMaterialRow = async function (materialId) {
+                if (!requirePermission('ADMIN', 'حذف المادة')) return;
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === materialId);
+                if (!mat) return;
+
+                const ok = await askConfirmation(`هل تريد حذف المادة "${mat.name}" وكافة حركاتها نهائياً؟`);
+                if (!ok) return;
+
+                state.warehouses[state.activeWarehouseId] = mats.filter(m => m.id !== materialId);
+                if (state.selectedMaterialId === materialId) {
+                    state.selectedMaterialId = null;
+                    state.activeSubTab = 'materials';
+                }
+                saveWarehouses();
+                refreshActiveView();
+                showToast('تم حذف المادة بنجاح');
+            };
+
+            // 8. Compact Material Details View (Only Material Name on Top, No Summary Cards)
+            window.openMaterialDetails = function (materialId) {
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const found = mats.find(m => m.id === materialId);
+                if (!found) {
+                    showToast('لم يتم العثور على المادة', 'error');
+                    return;
+                }
+                state.selectedMaterialId = found.id;
+                state.activeSubTab = 'details';
+                resetTransactionForm();
+                resetTxFilters();
+                refreshActiveView();
+            };
+
+            window.backToMaterialsList = function () {
+                state.selectedMaterialId = null;
+                state.activeSubTab = 'materials';
+                refreshActiveView();
+            };
+
+            window.editSelectedMaterial = function () {
+                if (!state.selectedMaterialId) return;
+                openMaterialModal(state.selectedMaterialId);
+            };
+
+            window.resetTxFilters = function () {
+                document.getElementById('txSearchInput').value = '';
+                document.getElementById('txTypeFilter').value = 'ALL';
+                document.getElementById('txFromDate').value = '';
+                document.getElementById('txToDate').value = '';
+                renderMaterialDetailsView();
+            };
+
+            window.resetTransactionForm = function () {
+                document.getElementById('txForm').reset();
+                document.getElementById('txEditId').value = '';
+                document.getElementById('txTypeInput').value = 'IN';
+                document.getElementById('txDateInput').value = getTodayIso();
+                document.getElementById('txFormHeading').textContent = 'تسجيل حركة جديدة (وارد / صادر)';
+                document.getElementById('txCancelEditBtn').classList.add('hidden');
+            };
+
+            window.editTransactionRow = function (txId) {
+                if (!requirePermission('ADMIN', 'تعديل حركة مخزنية')) return;
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === state.selectedMaterialId);
+                if (!mat) return;
+                const tx = (mat.transactions || []).find(t => t.id === txId);
+                if (!tx) return;
+
+                document.getElementById('txEditId').value = tx.id;
+                document.getElementById('txTypeInput').value = tx.type;
+                document.getElementById('txQtyInput').value = fmtNum(tx.qty);
+                document.getElementById('txDateInput').value = tx.date;
+                document.getElementById('txNoteInput').value = tx.note || '';
+                document.getElementById('txFormHeading').textContent = 'تعديل حركة مسجلة';
+                document.getElementById('txCancelEditBtn').classList.remove('hidden');
+            };
+
+            window.handleSaveTransaction = function (e) {
+                e.preventDefault();
+                const editId = document.getElementById('txEditId').value;
+                if (editId) {
+                    if (!requirePermission('ADMIN', 'تعديل حركة مخزنية')) return;
+                } else {
+                    if (!requirePermission('ADD', 'تسجيل حركة وارد أو صادر')) return;
+                }
+
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === state.selectedMaterialId);
+                if (!mat) return;
+
+                const type = document.getElementById('txTypeInput').value === 'OUT' ? 'OUT' : 'IN';
+                const qty = roundNum(document.getElementById('txQtyInput').value);
+                const date = document.getElementById('txDateInput').value || getTodayIso();
+                const note = document.getElementById('txNoteInput').value.trim();
+
+                if (qty <= 0) {
+                    showToast('يرجى إدخال كمية أكبر من الصفر', 'error');
+                    return;
+                }
+
+                if (!Array.isArray(mat.transactions)) {
+                    mat.transactions = [];
+                }
+
+                if (editId) {
+                    const idx = mat.transactions.findIndex(t => t.id === editId);
+                    if (idx !== -1) {
+                        mat.transactions[idx] = { id: editId, type, qty, date, note };
+                        showToast('تم تحديث الحركة بنجاح');
+                    }
+                } else {
+                    mat.transactions.push({
+                        id: 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        type,
+                        qty,
+                        date,
+                        note
+                    });
+                    showToast(type === 'IN' ? 'تم تسجيل حركة الوارد' : 'تم تسجيل حركة الصادر');
+                }
+
+                saveWarehouses();
+                resetTransactionForm();
+                renderMaterialDetailsView();
+
+                const { currentBalance } = computeMaterialMetrics(mat);
+                if (currentBalance <= 0) {
+                    showToast(`تنبيه: نفدت كمية المادة "${mat.name}" (الرصيد: ${fmtNum(currentBalance)})`, 'error');
+                } else if (currentBalance <= 3) {
+                    showToast(`تنبيه: المادة "${mat.name}" على وشك النفاذ (المتبقي: ${fmtNum(currentBalance)})`, 'warning');
+                }
+            };
+
+            window.deleteTransactionRow = async function (txId) {
+                if (!requirePermission('ADMIN', 'حذف حركة مخزنية')) return;
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === state.selectedMaterialId);
+                if (!mat) return;
+
+                const ok = await askConfirmation('هل تريد حذف هذه الحركة المخزنية؟');
+                if (!ok) return;
+
+                mat.transactions = (mat.transactions || []).filter(t => t.id !== txId);
+                saveWarehouses();
+                renderMaterialDetailsView();
+                showToast('تم حذف الحركة');
+            };
+
+            function renderMaterialDetailsView() {
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const mat = mats.find(m => m.id === state.selectedMaterialId);
+                if (!mat) {
+                    backToMaterialsList();
+                    return;
+                }
+
+                // Strictly display ONLY the material name at the top (no warehouse, code, unit, notes, or balance cards)
+                document.getElementById('detailMaterialNameOnly').textContent = mat.name;
+
+                // Sort chronologically to compute accurate running balance starting from openingBalance
+                const sortedChrono = [...(mat.transactions || [])].sort((a, b) => {
+                    if (a.date === b.date) return String(a.id).localeCompare(String(b.id));
+                    return String(a.date).localeCompare(String(b.date));
+                });
+
+                let running = roundNum(mat.openingBalance);
+                const enriched = sortedChrono.map(tx => {
+                    const q = roundNum(tx.qty);
+                    running = tx.type === 'OUT' ? roundNum(running - q) : roundNum(running + q);
+                    return { ...tx, runningBalance: running };
+                });
+
+                // Apply search & filter criteria
+                const search = (document.getElementById('txSearchInput').value || '').trim().toLowerCase();
+                const typeFilter = document.getElementById('txTypeFilter').value;
+                const fromDate = document.getElementById('txFromDate').value;
+                const toDate = document.getElementById('txToDate').value;
+
+                const filtered = enriched.filter(tx => {
+                    if (typeFilter !== 'ALL' && tx.type !== typeFilter) return false;
+                    if (fromDate && tx.date < fromDate) return false;
+                    if (toDate && tx.date > toDate) return false;
+                    if (search) {
+                        const hitNote = (tx.note || '').toLowerCase().includes(search);
+                        const hitDate = (tx.date || '').toLowerCase().includes(search);
+                        const hitQty = fmtNum(tx.qty).includes(search);
+                        if (!hitNote && !hitDate && !hitQty) return false;
+                    }
+                    return true;
+                });
+
+                const tbody = document.getElementById('txTableBody');
+                tbody.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">لا توجد حركات مسجلة أو مطابقة لبحث هذه المادة.</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                filtered.forEach((tx, index) => {
+                    const isOut = tx.type === 'OUT';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="num-cell" style="color: var(--text-muted);">${index + 1}</td>
+                        <td class="num-cell mono" style="font-size: 12px;">${escapeHtml(tx.date)}</td>
+                        <td style="text-align: center;">
+                            <span class="status-pill ${isOut ? 'status-out' : 'status-ok'}">${isOut ? 'صادر (-)' : 'وارد (+)'}</span>
+                        </td>
+                        <td class="num-cell" style="color: ${isOut ? '#fda4af' : 'var(--emerald)'};">${isOut ? '-' : '+'}${fmtNum(tx.qty)}</td>
+                        <td>${tx.note ? escapeHtml(tx.note) : '<span style="color: var(--text-muted);">—</span>'}</td>
+                        <td class="num-cell" style="color: var(--sky);">${fmtNum(tx.runningBalance)}</td>
+                        <td style="text-align: center;" class="no-print">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <button type="button" class="btn-icon-sm btn-edit" onclick="editTransactionRow('${tx.id}')" title="تعديل الحركة">
+                                    <svg width="14" height="14"><use href="#i-edit"/></svg>
+                                </button>
+                                <button type="button" class="btn-icon-sm btn-del" onclick="deleteTransactionRow('${tx.id}')" title="حذف الحركة">
+                                    <svg width="14" height="14"><use href="#i-trash"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // 9. Monthly & Annual Inventory Audit (الجرد الشهري والسنوي)
+            function initAuditDateDefaults() {
+                const now = new Date();
+                document.getElementById('auditYearInput').value = String(now.getFullYear());
+                document.getElementById('auditMonthSelect').value = String(now.getMonth() + 1).padStart(2, '0');
+            }
+
+            window.setAuditPeriodType = function (mode) {
+                state.auditPeriodType = mode === 'annual' ? 'annual' : 'monthly';
+                document.getElementById('modeMonthlyBtn').classList.toggle('active', state.auditPeriodType === 'monthly');
+                document.getElementById('modeAnnualBtn').classList.toggle('active', state.auditPeriodType === 'annual');
+                document.getElementById('auditMonthSelect').classList.toggle('hidden', state.auditPeriodType === 'annual');
+                renderInventoryAudit();
+            };
+
+            function getAuditKey() {
+                const year = String(document.getElementById('auditYearInput').value || new Date().getFullYear()).trim();
+                if (state.auditPeriodType === 'annual') {
+                    return `${state.activeWarehouseId}__annual__${year}`;
+                }
+                const month = String(document.getElementById('auditMonthSelect').value || '01').padStart(2, '0');
+                return `${state.activeWarehouseId}__monthly__${year}-${month}`;
+            }
+
+            function getAuditPeriodLabel() {
+                const year = String(document.getElementById('auditYearInput').value || new Date().getFullYear()).trim();
+                if (state.auditPeriodType === 'annual') {
+                    return `جرد سنوي — سنة ${year}`;
+                }
+                const month = String(document.getElementById('auditMonthSelect').value || '01').padStart(2, '0');
+                return `جرد شهري — ${year}/${month}`;
+            }
+
+            window.renderInventoryAudit = function () {
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const mats = getWarehouseMaterials(state.activeWarehouseId);
+                const key = getAuditKey();
+                const savedMap = state.audits[key] || {};
+                const periodText = getAuditPeriodLabel();
+
+                document.getElementById('printAuditHeading').textContent = `محضر ${periodText}`;
+                document.getElementById('printAuditWhName').textContent = wh.name;
+                document.getElementById('printAuditPeriod').textContent = periodText;
+
+                const tbody = document.getElementById('auditTableBody');
+                tbody.innerHTML = '';
+
+                let bookSum = 0;
+                let surplusSum = 0;
+                let shortageSum = 0;
+
+                if (mats.length === 0) {
+                    document.getElementById('auditTotalItems').textContent = '0';
+                    document.getElementById('auditBookSum').textContent = '0';
+                    document.getElementById('auditSurplusSum').textContent = '0';
+                    document.getElementById('auditShortageSum').textContent = '0';
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">لا توجد مواد في ${escapeHtml(wh.name)} لإجراء الجرد.</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                mats.forEach((mat, idx) => {
+                    const { currentBalance: bookQty } = computeMaterialMetrics(mat);
+                    const hasSaved = Object.prototype.hasOwnProperty.call(savedMap, mat.id);
+                    const actualQty = hasSaved ? roundNum(savedMap[mat.id]) : bookQty;
+                    const diff = roundNum(actualQty - bookQty);
+
+                    bookSum = roundNum(bookSum + bookQty);
+                    if (diff > 0) surplusSum = roundNum(surplusSum + diff);
+                    if (diff < 0) shortageSum = roundNum(shortageSum + Math.abs(diff));
+
+                    let resultBadge = `<span class="status-pill status-ok">مطابق</span>`;
+                    let diffColor = 'var(--text-muted)';
+                    if (diff > 0) {
+                        resultBadge = `<span class="status-pill status-ok">زيادة (+${fmtNum(diff)})</span>`;
+                        diffColor = 'var(--emerald)';
+                    } else if (diff < 0) {
+                        resultBadge = `<span class="status-pill status-out">عجز (${fmtNum(diff)})</span>`;
+                        diffColor = '#fda4af';
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="num-cell" style="color: var(--text-muted);">${idx + 1}</td>
+                        <td style="font-weight: 800;">${escapeHtml(mat.name)}</td>
+                        <td class="mono" style="color: var(--text-muted); font-size: 12px;">${escapeHtml(mat.code)}</td>
+                        <td style="text-align: center;">${escapeHtml(mat.unit)}</td>
+                        <td class="num-cell" style="color: var(--sky);">${fmtNum(bookQty)}</td>
+                        <td style="text-align: center;">
+                            <input type="number" step="any" min="0" class="input mono audit-actual-input" data-mat-id="${mat.id}" data-book="${bookQty}" value="${fmtNum(actualQty)}" style="width: 120px; text-align: center; margin: 0 auto;" oninput="recalcAuditSummary()">
+                        </td>
+                        <td class="num-cell audit-diff-cell" style="color: ${diffColor};">${diff > 0 ? '+' : ''}${fmtNum(diff)}</td>
+                        <td style="text-align: center;" class="audit-status-cell">${resultBadge}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById('auditTotalItems').textContent = String(mats.length);
+                document.getElementById('auditBookSum').textContent = fmtNum(bookSum);
+                document.getElementById('auditSurplusSum').textContent = fmtNum(surplusSum);
+                document.getElementById('auditShortageSum').textContent = fmtNum(shortageSum);
+            };
+
+            window.recalcAuditSummary = function () {
+                const inputs = document.querySelectorAll('.audit-actual-input');
+                let bookSum = 0;
+                let surplusSum = 0;
+                let shortageSum = 0;
+
+                inputs.forEach(inp => {
+                    const tr = inp.closest('tr');
+                    const bookQty = roundNum(inp.dataset.book);
+                    const actualQty = roundNum(inp.value);
+                    const diff = roundNum(actualQty - bookQty);
+
+                    bookSum = roundNum(bookSum + bookQty);
+                    if (diff > 0) surplusSum = roundNum(surplusSum + diff);
+                    if (diff < 0) shortageSum = roundNum(shortageSum + Math.abs(diff));
+
+                    const diffCell = tr.querySelector('.audit-diff-cell');
+                    const statusCell = tr.querySelector('.audit-status-cell');
+
+                    if (diff > 0) {
+                        diffCell.textContent = `+${fmtNum(diff)}`;
+                        diffCell.style.color = 'var(--emerald)';
+                        statusCell.innerHTML = `<span class="status-pill status-ok">زيادة (+${fmtNum(diff)})</span>`;
+                    } else if (diff < 0) {
+                        diffCell.textContent = fmtNum(diff);
+                        diffCell.style.color = '#fda4af';
+                        statusCell.innerHTML = `<span class="status-pill status-out">عجز (${fmtNum(diff)})</span>`;
+                    } else {
+                        diffCell.textContent = '0';
+                        diffCell.style.color = 'var(--text-muted)';
+                        statusCell.innerHTML = `<span class="status-pill status-ok">مطابق</span>`;
+                    }
+                });
+
+                document.getElementById('auditBookSum').textContent = fmtNum(bookSum);
+                document.getElementById('auditSurplusSum').textContent = fmtNum(surplusSum);
+                document.getElementById('auditShortageSum').textContent = fmtNum(shortageSum);
+            };
+
+            window.saveAuditRecord = function () {
+                if (!requirePermission('ADD', 'حفظ واعتماد الجرد')) return;
+                const key = getAuditKey();
+                const map = {};
+                document.querySelectorAll('.audit-actual-input').forEach(inp => {
+                    map[inp.dataset.matId] = Math.max(0, roundNum(inp.value));
+                });
+                state.audits[key] = map;
+                saveAudits();
+                showToast(`تم حفظ واعتماد (${getAuditPeriodLabel()})`);
+            };
+
+            // 10. Reports & CSV Export (التقارير وتصدير CSV)
+            let lastExportHeaders = [];
+            let lastExportRows = [];
+
+            window.renderReports = function () {
+                const type = document.getElementById('reportTypeSelect').value;
+                const scope = document.getElementById('reportScopeSelect').value;
+                const thead = document.getElementById('reportThead');
+                const tbody = document.getElementById('reportTbody');
+
+                const targetWarehouses = scope === 'all'
+                    ? WAREHOUSES
+                    : [getWarehouseById(state.activeWarehouseId)];
+
+                const scopeLabel = scope === 'all' ? 'جميع المخازن الخمسة' : targetWarehouses[0].name;
+                document.getElementById('printReportScope').textContent = scopeLabel;
+                document.getElementById('printReportDate').textContent = getTodayIso();
+
+                tbody.innerHTML = '';
+                lastExportHeaders = [];
+                lastExportRows = [];
+
+                if (type === 'movements') {
+                    document.getElementById('printReportTitle').textContent = 'تقرير حركة الوارد والصادر';
+                    lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'البيان'];
+                    thead.innerHTML = `
+                        <tr>
+                            <th>المخزن</th>
+                            <th>اسم المادة</th>
+                            <th>الكود</th>
+                            <th style="text-align: center;">التاريخ</th>
+                            <th style="text-align: center;">النوع</th>
+                            <th style="text-align: center;">الكمية</th>
+                            <th>البيان</th>
+                        </tr>
+                    `;
+
+                    const allTxRows = [];
+                    targetWarehouses.forEach(wh => {
+                        getWarehouseMaterials(wh.id).forEach(mat => {
+                            (mat.transactions || []).forEach(tx => {
+                                allTxRows.push({
+                                    whName: wh.name,
+                                    matName: mat.name,
+                                    code: mat.code,
+                                    date: tx.date,
+                                    type: tx.type,
+                                    qty: roundNum(tx.qty),
+                                    note: tx.note || ''
+                                });
+                            });
+                        });
+                    });
+
+                    allTxRows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+                    if (allTxRows.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">لا توجد حركات وارد أو صادر مسجلة.</div></td></tr>`;
+                        return;
+                    }
+
+                    allTxRows.forEach(r => {
+                        const isOut = r.type === 'OUT';
+                        const typeText = isOut ? 'صادر' : 'وارد';
+                        lastExportRows.push([r.whName, r.matName, r.code, r.date, typeText, fmtNum(r.qty), r.note]);
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${escapeHtml(r.whName)}</td>
+                            <td style="font-weight: 700;">${escapeHtml(r.matName)}</td>
+                            <td class="mono" style="font-size: 12px; color: var(--text-muted);">${escapeHtml(r.code)}</td>
+                            <td class="num-cell mono" style="font-size: 12px;">${escapeHtml(r.date)}</td>
+                            <td style="text-align: center;"><span class="status-pill ${isOut ? 'status-out' : 'status-ok'}">${typeText}</span></td>
+                            <td class="num-cell" style="color: ${isOut ? '#fda4af' : 'var(--emerald)'};">${isOut ? '-' : '+'}${fmtNum(r.qty)}</td>
+                            <td>${r.note ? escapeHtml(r.note) : '—'}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    return;
+                }
+
+                // Balances or Low/Out (<= 3)
+                const isLowOutOnly = type === 'low_out';
+                document.getElementById('printReportTitle').textContent = isLowOutOnly
+                    ? 'تقرير المواد النافذة والتي على وشك النفاذ (3 أو أقل)'
+                    : 'تقرير ملخص الأرصدة';
+
+                lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'الوحدة', 'الرصيد الافتتاحي', 'إجمالي الوارد', 'إجمالي الصادر', 'الرصيد الحالي', 'الحالة'];
+                thead.innerHTML = `
+                    <tr>
+                        <th>المخزن</th>
+                        <th>اسم المادة</th>
+                        <th>الكود</th>
+                        <th style="text-align: center;">الوحدة</th>
+                        <th style="text-align: center;">الرصيد الافتتاحي</th>
+                        <th style="text-align: center;">إجمالي الوارد</th>
+                        <th style="text-align: center;">إجمالي الصادر</th>
+                        <th style="text-align: center;">الرصيد الحالي</th>
+                        <th style="text-align: center;">الحالة</th>
+                    </tr>
+                `;
+
+                const summaryRows = [];
+                targetWarehouses.forEach(wh => {
+                    getWarehouseMaterials(wh.id).forEach(mat => {
+                        const metrics = computeMaterialMetrics(mat);
+                        if (isLowOutOnly && metrics.currentBalance > 3) return;
+                        summaryRows.push({ whName: wh.name, mat, metrics });
+                    });
+                });
+
+                if (summaryRows.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty-state">${isLowOutOnly ? 'لا توجد مواد نافذة أو على وشك النفاذ (≤ 3).' : 'لا توجد مواد مسجلة في النطاق المحدد.'}</div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                summaryRows.forEach(({ whName, mat, metrics }) => {
+                    let stateLabel = 'متوفر';
+                    let pillClass = 'status-ok';
+                    if (metrics.currentBalance <= 0) {
+                        stateLabel = 'نافذ';
+                        pillClass = 'status-out';
+                    } else if (metrics.currentBalance <= 3) {
+                        stateLabel = 'على وشك النفاذ';
+                        pillClass = 'status-low';
+                    }
+
+                    lastExportRows.push([
+                        whName, mat.name, mat.code, mat.unit,
+                        fmtNum(metrics.opening), fmtNum(metrics.totalIn), fmtNum(metrics.totalOut),
+                        fmtNum(metrics.currentBalance), stateLabel
+                    ]);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${escapeHtml(whName)}</td>
+                        <td style="font-weight: 800;">${escapeHtml(mat.name)}</td>
+                        <td class="mono" style="font-size: 12px; color: var(--text-muted);">${escapeHtml(mat.code)}</td>
+                        <td style="text-align: center;">${escapeHtml(mat.unit)}</td>
+                        <td class="num-cell" style="color: var(--sky);">${fmtNum(metrics.opening)}</td>
+                        <td class="num-cell" style="color: var(--emerald);">${fmtNum(metrics.totalIn)}</td>
+                        <td class="num-cell" style="color: #fda4af;">${fmtNum(metrics.totalOut)}</td>
+                        <td class="num-cell" style="font-size: 14px;">${fmtNum(metrics.currentBalance)}</td>
+                        <td style="text-align: center;"><span class="status-pill ${pillClass}">${stateLabel}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            };
+
+            window.exportReportCsv = function () {
+                if (!lastExportHeaders.length || !lastExportRows.length) {
+                    showToast('لا توجد بيانات للتصدير في التقرير الحالي', 'warning');
+                    return;
+                }
+                const csvLines = [lastExportHeaders, ...lastExportRows].map(row =>
+                    row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+                );
+                const bom = '\uFEFF';
+                const blob = new Blob([bom + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `warehouse-report-${getTodayIso()}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('تم تصدير ملف CSV بنجاح');
+            };
+
+            // 11. Print Helper
+            window.printCurrentSection = function () {
+                syncManagerPrintLabels();
+                window.print();
+            };
+
+            // 12. Immediate Boot Initialization
+            function bootApp() {
+                loadState();
+                initAuditDateDefaults();
+                renderStaffSwitcher();
+                renderWarehouseTabs();
+                updateNotificationsUI();
+                refreshActiveView();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootApp);
+            } else {
+                bootApp();
+            }
+        })();
+    </script>
+</body>
+</html>
