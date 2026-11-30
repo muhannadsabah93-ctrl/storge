@@ -708,6 +708,95 @@
         }
 
         /* =====================================================================
+           WAREHOUSE EXCEL EXPORT / RESTORE FOOTER BAR (أسفل كل مخزن)
+           ===================================================================== */
+        .wh-excel-footer {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: var(--radius-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .wh-excel-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .wh-excel-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .wh-excel-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .wh-excel-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-excel-export {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+
+        .btn-excel-export:hover:not(:disabled) {
+            background: var(--emerald);
+            color: #04130d;
+        }
+
+        .btn-excel-import {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+
+        .btn-excel-import:hover:not(:disabled) {
+            background: var(--sky);
+            color: #082f49;
+        }
+
+        .import-mode-choice {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0 16px;
+        }
+
+        .import-mode-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            font-size: 12.5px;
+        }
+
+        .import-mode-option input {
+            margin-top: 3px;
+            accent-color: var(--accent);
+        }
+
+        /* =====================================================================
            COMPACT MATERIAL DETAILS VIEW & DYNAMIC MOVEMENT MODAL
            ===================================================================== */
         .details-topbar {
@@ -1325,6 +1414,8 @@
             }
         }
     </style>
+    <!-- مكتبة SheetJS لتصدير واسترجاع ملفات Excel الحقيقية (.xlsx / .xls / .csv) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
     <!-- Inline SVG Icon Helper Sprite (Zero External Network Dependency) -->
@@ -1379,6 +1470,9 @@
         </symbol>
         <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
         </symbol>
         <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -1525,6 +1619,28 @@
                     </thead>
                     <tbody id="materialsTableBody"></tbody>
                 </table>
+            </div>
+
+            <!-- شريط تصدير واسترجاع بيانات المخزن النشط بصيغة Excel أسفل كل مخزن -->
+            <div id="warehouseExcelBar" class="wh-excel-footer no-print">
+                <div class="wh-excel-info">
+                    <div class="wh-excel-title">
+                        <svg width="16" height="16" style="color: var(--emerald);"><use href="#i-download"/></svg>
+                        <span>ملف Excel الخاص بـ <span id="excelBarWhName" style="color: var(--accent);">المخزن العام</span></span>
+                    </div>
+                    <div class="wh-excel-sub">تصدير مواد وحركات الاستلام والصرف لهذا المخزن إلى ملف Excel (.xlsx) أو استرجاعها من ملف سابق</div>
+                </div>
+                <div class="wh-excel-actions">
+                    <input id="warehouseExcelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleWarehouseExcelFileSelected(event)">
+                    <button type="button" class="btn btn-excel-export" onclick="exportCurrentWarehouseExcel()">
+                        <svg width="15" height="15"><use href="#i-download"/></svg>
+                        <span>تصدير Excel</span>
+                    </button>
+                    <button type="button" class="btn btn-excel-import" onclick="triggerWarehouseExcelImport()">
+                        <svg width="15" height="15"><use href="#i-upload"/></svg>
+                        <span>استرجاع من Excel</span>
+                    </button>
+                </div>
             </div>
 
             <div class="print-only print-footer-sign">
@@ -2037,6 +2153,48 @@
     </div>
 
     <!-- =====================================================================
+         MODAL 3B: EXCEL RESTORE MODE MODAL (دمج أو استبدال بيانات المخزن من Excel)
+         ================================================================= -->
+    <div id="excelImportModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeExcelImportModal()">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-head">
+                <span class="modal-title" style="color: var(--sky);">
+                    <svg width="17" height="17"><use href="#i-upload"/></svg>
+                    <span>استرجاع بيانات المخزن من Excel</span>
+                </span>
+                <button type="button" onclick="closeExcelImportModal()" title="إغلاق">
+                    <svg width="18" height="18"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="excelImportSummaryText" style="font-size: 13px; color: var(--text-secondary);"></p>
+
+                <div class="import-mode-choice">
+                    <label class="import-mode-option">
+                        <input type="radio" name="excelImportStrategy" value="merge" checked>
+                        <div>
+                            <div style="font-weight: 800; color: var(--emerald);">دمج مع البيانات الحالية (موصى به)</div>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">تحديث بيانات المواد المطابقة وإضافة المواد أو حركات الاستلام والصرف الجديدة دون حذف بقية السجلات.</div>
+                        </div>
+                    </label>
+                    <label class="import-mode-option">
+                        <input type="radio" name="excelImportStrategy" value="replace">
+                        <div>
+                            <div style="font-weight: 800; color: #fda4af;">استبدال بيانات المخزن الحالي بالكامل</div>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">مسح المواد وحركاتها الحالية في هذا المخزن واستبدالها بما ورد في ملف Excel.</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-secondary" onclick="closeExcelImportModal()">إلغاء</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmApplyWarehouseExcelImport()">تطبيق الاسترجاع</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          MODAL 4: ADD / EDIT VEHICLE CARD (إضافة / تعديل كارت آلية)
          ================================================================= -->
     <div id="vehicleCardModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this)closeVehicleCardModal()">
@@ -2184,7 +2342,8 @@
                 selectedMaterialId: null,
                 selectedVehicleCardId: 'ALL',
                 auditPeriodType: 'monthly',
-                confirmResolver: null
+                confirmResolver: null,
+                pendingExcelImport: null
             };
 
             function getWarehouseById(id) {
@@ -3070,6 +3229,8 @@
                 const wh = getWarehouseById(state.activeWarehouseId);
                 const curTitleEl = document.getElementById('currentWhTitleSpan');
                 if (curTitleEl) curTitleEl.textContent = wh.name;
+                const excelWhNameEl = document.getElementById('excelBarWhName');
+                if (excelWhNameEl) excelWhNameEl.textContent = wh.name;
                 const auditTitleEl = document.getElementById('auditWhNameSpan');
                 if (auditTitleEl) auditTitleEl.textContent = wh.name;
                 const txWhBadge = document.getElementById('txWhIndicatorBadge');
@@ -3122,6 +3283,8 @@
 
                 document.getElementById('printMatWhName').textContent = wh.name;
                 document.getElementById('printMatDate').textContent = getTodayIso();
+                const excelWhNameEl = document.getElementById('excelBarWhName');
+                if (excelWhNameEl) excelWhNameEl.textContent = wh.name;
 
                 const rows = mats
                     .map(mat => ({ mat, metrics: computeMaterialMetrics(mat) }))
@@ -3146,7 +3309,7 @@
                         <tr>
                             <td colspan="10">
                                 <div class="empty-state">
-                                    لا توجد مواد مطابقة في ${escapeHtml(wh.name)}. يمكنك إضافة مادة جديدة من الزر بالأعلى.
+                                    لا توجد مواد مطابقة في ${escapeHtml(wh.name)}. يمكنك إضافة مادة جديدة من الزر بالأعلى أو استرجاع ملف Excel بالأسفل.
                                 </div>
                             </td>
                         </tr>
@@ -3193,6 +3356,363 @@
                     `;
                     tbody.appendChild(tr);
                 });
+            };
+
+            /* =================================================================
+               WAREHOUSE EXCEL EXPORT & RESTORE (.XLSX / .XLS / .CSV)
+               ================================================================= */
+            function downloadBlobFile(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1200);
+            }
+
+            window.exportCurrentWarehouseExcel = function () {
+                const wh = getWarehouseById(state.activeWarehouseId);
+                const mats = getWarehouseMaterials(wh.id);
+
+                const materialRows = mats.map((mat, index) => {
+                    const metrics = computeMaterialMetrics(mat);
+                    let statusLabel = 'متوفر';
+                    if (metrics.currentBalance <= 0) statusLabel = 'نافذ';
+                    else if (metrics.currentBalance <= 3) statusLabel = 'على وشك النفاذ';
+
+                    return {
+                        '#': index + 1,
+                        'معرف المادة': mat.id,
+                        'اسم المادة': mat.name,
+                        'الكود': mat.code,
+                        'الوحدة': mat.unit,
+                        'الرصيد الافتتاحي': roundNum(metrics.opening),
+                        'إجمالي الاستلام': roundNum(metrics.totalIn),
+                        'إجمالي الصرف': roundNum(metrics.totalOut),
+                        'الرصيد الحالي': roundNum(metrics.currentBalance),
+                        'الحالة': statusLabel
+                    };
+                });
+
+                const txRows = [];
+                mats.forEach(mat => {
+                    (mat.transactions || []).map(normalizeTransaction).forEach((tx, idx) => {
+                        txRows.push({
+                            '#': idx + 1,
+                            'معرف المادة': mat.id,
+                            'اسم المادة': mat.name,
+                            'الكود': mat.code,
+                            'التاريخ': tx.date,
+                            'نوع الحركة': tx.type === 'OUT' ? 'صرف' : 'استلام',
+                            'الكمية': roundNum(tx.qty),
+                            'رقم الوصل / الإخراج': tx.receiptNo || '',
+                            'السعر': tx.price !== null ? roundNum(tx.price) : '',
+                            'الآلية': tx.machinery || '',
+                            'اسم السائق': tx.driverName || '',
+                            'الملاحظات': tx.note || ''
+                        });
+                    });
+                });
+
+                const safeFileBase = `مخزن_${wh.id}_${wh.name.replace(/\s+/g, '_')}_${getTodayIso()}`;
+
+                if (window.XLSX && typeof window.XLSX.utils?.book_new === 'function') {
+                    const wb = window.XLSX.utils.book_new();
+                    wb.Workbook = wb.Workbook || {};
+                    wb.Workbook.Views = [{ RTL: true }];
+
+                    const wsMaterials = window.XLSX.utils.json_to_sheet(
+                        materialRows.length > 0
+                            ? materialRows
+                            : [{ '#': '', 'معرف المادة': '', 'اسم المادة': '', 'الكود': '', 'الوحدة': '', 'الرصيد الافتتاحي': 0, 'إجمالي الاستلام': 0, 'إجمالي الصرف': 0, 'الرصيد الحالي': 0, 'الحالة': '' }]
+                    );
+                    wsMaterials['!cols'] = [
+                        { wch: 6 }, { wch: 18 }, { wch: 28 }, { wch: 14 }, { wch: 12 },
+                        { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+                    ];
+                    window.XLSX.utils.book_append_sheet(wb, wsMaterials, 'المواد والأرصدة');
+
+                    const wsTx = window.XLSX.utils.json_to_sheet(
+                        txRows.length > 0
+                            ? txRows
+                            : [{ '#': '', 'معرف المادة': '', 'اسم المادة': '', 'الكود': '', 'التاريخ': '', 'نوع الحركة': '', 'الكمية': '', 'رقم الوصل / الإخراج': '', 'السعر': '', 'الآلية': '', 'اسم السائق': '', 'الملاحظات': '' }]
+                    );
+                    wsTx['!cols'] = [
+                        { wch: 6 }, { wch: 18 }, { wch: 26 }, { wch: 14 }, { wch: 14 },
+                        { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 20 },
+                        { wch: 18 }, { wch: 26 }
+                    ];
+                    window.XLSX.utils.book_append_sheet(wb, wsTx, 'حركات الاستلام والصرف');
+
+                    const wbOut = window.XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                    downloadBlobFile(
+                        new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+                        `${safeFileBase}.xlsx`
+                    );
+                    showToast(`تم تصدير ملف Excel (${wh.name}) بنجاح`);
+                    return;
+                }
+
+                // احتياطي ذاتي بدون إنترنت بصيغة SpreadsheetML (.xls) يفتح مباشرة في Microsoft Excel
+                const escXml = (v) => String(v ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+
+                const buildSheetXml = (sheetTitle, headers, dataArr) => {
+                    const headerCells = headers.map(h => `<Cell><Data ss:Type="String">${escXml(h)}</Data></Cell>`).join('');
+                    const bodyRows = dataArr.map(r => {
+                        const cells = r.map(val => {
+                            const isNum = typeof val === 'number' && Number.isFinite(val);
+                            return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${escXml(val)}</Data></Cell>`;
+                        }).join('');
+                        return `<Row>${cells}</Row>`;
+                    }).join('');
+                    return `
+                        <Worksheet ss:Name="${escXml(sheetTitle)}">
+                            <Table>
+                                <Row>${headerCells}</Row>
+                                ${bodyRows}
+                            </Table>
+                        </Worksheet>
+                    `;
+                };
+
+                const matHeaders = ['#', 'معرف المادة', 'اسم المادة', 'الكود', 'الوحدة', 'الرصيد الافتتاحي', 'إجمالي الاستلام', 'إجمالي الصرف', 'الرصيد الحالي', 'الحالة'];
+                const matData = materialRows.map(m => [
+                    m['#'], m['معرف المادة'], m['اسم المادة'], m['الكود'], m['الوحدة'],
+                    m['الرصيد الافتتاحي'], m['إجمالي الاستلام'], m['إجمالي الصرف'], m['الرصيد الحالي'], m['الحالة']
+                ]);
+
+                const txHeaders = ['#', 'معرف المادة', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'رقم الوصل / الإخراج', 'السعر', 'الآلية', 'اسم السائق', 'الملاحظات'];
+                const txData = txRows.map(t => [
+                    t['#'], t['معرف المادة'], t['اسم المادة'], t['الكود'], t['التاريخ'],
+                    t['نوع الحركة'], t['الكمية'], t['رقم الوصل / الإخراج'], t['السعر'], t['الآلية'], t['اسم السائق'], t['الملاحظات']
+                ]);
+
+                const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+    ${buildSheetXml('المواد والأرصدة', matHeaders, matData)}
+    ${buildSheetXml('حركات الاستلام والصرف', txHeaders, txData)}
+</Workbook>`;
+
+                downloadBlobFile(
+                    new Blob(['\uFEFF' + xmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' }),
+                    `${safeFileBase}.xls`
+                );
+                showToast(`تم تصدير ملف Excel (${wh.name}) بنجاح`);
+            };
+
+            window.triggerWarehouseExcelImport = function () {
+                if (!requirePermission('ADD', 'استرجاع بيانات المخزن من Excel')) return;
+                const fileInput = document.getElementById('warehouseExcelFileInput');
+                if (!fileInput) return;
+                fileInput.value = '';
+                fileInput.click();
+            };
+
+            function parseImportedRowsToWarehousePayload(materialsSheetRows, txSheetRows, whPrefix) {
+                const materialsByKey = new Map();
+
+                const ensureMaterialEntry = (rawMat) => {
+                    const name = String(
+                        rawMat['اسم المادة'] ?? rawMat['name'] ?? rawMat['المادة'] ?? ''
+                    ).trim();
+                    const code = String(
+                        rawMat['الكود'] ?? rawMat['code'] ?? ''
+                    ).trim();
+                    const id = String(
+                        rawMat['معرف المادة'] ?? rawMat['id'] ?? ''
+                    ).trim();
+                    const unit = String(
+                        rawMat['الوحدة'] ?? rawMat['unit'] ?? 'قطعة'
+                    ).trim() || 'قطعة';
+                    const openingRaw = rawMat['الرصيد الافتتاحي'] ?? rawMat['openingBalance'] ?? 0;
+                    const openingBalance = Math.max(0, roundNum(openingRaw));
+
+                    if (!name && !code && !id) return null;
+
+                    const key = (id || code || name).toLowerCase();
+                    if (!materialsByKey.has(key)) {
+                        materialsByKey.set(key, {
+                            id: id || ('mat-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
+                            name: name || code || 'مادة مستوردة',
+                            code: code || `${whPrefix}-${String(materialsByKey.size + 1).padStart(3, '0')}`,
+                            unit,
+                            openingBalance,
+                            transactions: []
+                        });
+                    } else {
+                        const existing = materialsByKey.get(key);
+                        if (name) existing.name = name;
+                        if (code) existing.code = code;
+                        if (unit) existing.unit = unit;
+                        if (openingRaw !== '' && openingRaw !== undefined && openingRaw !== null) {
+                            existing.openingBalance = openingBalance;
+                        }
+                    }
+                    return materialsByKey.get(key);
+                };
+
+                (materialsSheetRows || []).forEach(row => {
+                    if (!row || typeof row !== 'object') return;
+                    ensureMaterialEntry(row);
+                });
+
+                (txSheetRows || []).forEach(row => {
+                    if (!row || typeof row !== 'object') return;
+                    const matName = String(row['اسم المادة'] ?? row['name'] ?? row['المادة'] ?? '').trim();
+                    const matCode = String(row['الكود'] ?? row['code'] ?? '').trim();
+                    const matId = String(row['معرف المادة'] ?? row['id'] ?? '').trim();
+                    if (!matName && !matCode && !matId) return;
+
+                    const targetMat = ensureMaterialEntry({
+                        'معرف المادة': matId,
+                        'اسم المادة': matName,
+                        'الكود': matCode
+                    });
+                    if (!targetMat) return;
+
+                    const rawType = String(row['نوع الحركة'] ?? row['type'] ?? '').trim().toUpperCase();
+                    const isOut = rawType === 'OUT' || rawType.includes('صرف') || rawType.includes('-');
+                    const qty = Math.max(0, roundNum(row['الكمية'] ?? row['qty'] ?? 0));
+                    if (qty <= 0) return;
+
+                    const rawDate = String(row['التاريخ'] ?? row['date'] ?? '').trim();
+                    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getTodayIso();
+                    const receiptNo = String(row['رقم الوصل / الإخراج'] ?? row['رقم الوصل'] ?? row['receiptNo'] ?? '').trim();
+                    const rawPrice = row['السعر'] ?? row['price'];
+                    const price = (!isOut && rawPrice !== '' && rawPrice !== undefined && rawPrice !== null && Number.isFinite(Number(rawPrice)))
+                        ? Math.max(0, roundNum(rawPrice))
+                        : null;
+                    const machinery = String(row['الآلية'] ?? row['machinery'] ?? '').trim();
+                    const driverName = String(row['اسم السائق'] ?? row['driverName'] ?? '').trim();
+                    const note = String(row['الملاحظات'] ?? row['note'] ?? '').trim();
+
+                    targetMat.transactions.push(normalizeTransaction({
+                        id: 'tx-imp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        type: isOut ? 'OUT' : 'IN',
+                        qty,
+                        date,
+                        receiptNo,
+                        price,
+                        machinery,
+                        driverName,
+                        note
+                    }));
+                });
+
+                return Array.from(materialsByKey.values());
+            }
+
+            window.handleWarehouseExcelFileSelected = async function (event) {
+                if (!requirePermission('ADD', 'استرجاع بيانات المخزن من Excel')) return;
+                const file = event?.target?.files?.[0];
+                if (!file) return;
+
+                const wh = getWarehouseById(state.activeWarehouseId);
+
+                try {
+                    if (window.XLSX && typeof window.XLSX.read === 'function') {
+                        const arrayBuffer = await file.arrayBuffer();
+                        const workbook = window.XLSX.read(arrayBuffer, { type: 'array' });
+                        const sheetNames = workbook.SheetNames || [];
+
+                        const matSheetName = sheetNames.find(n => n.includes('مواد') || n.toLowerCase().includes('mat')) || sheetNames[0];
+                        const txSheetName = sheetNames.find(n => n.includes('حركات') || n.includes('استلام') || n.toLowerCase().includes('tx'));
+
+                        const matRows = matSheetName
+                            ? window.XLSX.utils.sheet_to_json(workbook.Sheets[matSheetName], { defval: '' })
+                            : [];
+                        const txRows = txSheetName
+                            ? window.XLSX.utils.sheet_to_json(workbook.Sheets[txSheetName], { defval: '' })
+                            : [];
+
+                        const parsedMaterials = parseImportedRowsToWarehousePayload(matRows, txRows, wh.prefix);
+                        if (parsedMaterials.length === 0) {
+                            showToast('لم يتم العثور على مواد صالحة للاسترجاع في ملف Excel المحدد', 'warning');
+                            return;
+                        }
+
+                        const totalImportedTx = parsedMaterials.reduce((sum, m) => sum + (m.transactions?.length || 0), 0);
+                        state.pendingExcelImport = {
+                            whId: wh.id,
+                            materials: parsedMaterials
+                        };
+
+                        document.getElementById('excelImportSummaryText').textContent =
+                            `تمت قراءة الملف "${file.name}" للمخزن (${wh.name}): يحتوي على (${parsedMaterials.length}) مادة و (${totalImportedTx}) حركة. اختر طريقة الاسترجاع:`;
+                        document.getElementById('excelImportModal').classList.remove('hidden');
+                        return;
+                    }
+
+                    showToast('تعذر تحميل مكتبة قراءة Excel، يرجى التأكد من الاتصال بالإنترنت أو استخدام ملف CSV/XLSX', 'error');
+                } catch (_err) {
+                    showToast('حدث خطأ أثناء قراءة ملف Excel، تأكد من سلامة تنسيق الملف', 'error');
+                }
+            };
+
+            window.closeExcelImportModal = function () {
+                document.getElementById('excelImportModal').classList.add('hidden');
+                state.pendingExcelImport = null;
+            };
+
+            window.confirmApplyWarehouseExcelImport = function () {
+                const pending = state.pendingExcelImport;
+                if (!pending) return;
+
+                const strategyInput = document.querySelector('input[name="excelImportStrategy"]:checked');
+                const strategy = strategyInput ? strategyInput.value : 'merge';
+                const wh = getWarehouseById(pending.whId);
+                const currentMats = getWarehouseMaterials(pending.whId);
+
+                if (strategy === 'replace') {
+                    state.warehouses[pending.whId] = pending.materials;
+                } else {
+                    const mergedList = [...currentMats];
+                    pending.materials.forEach(impMat => {
+                        const existingIdx = mergedList.findIndex(
+                            m => (m.code && impMat.code && m.code.toLowerCase() === impMat.code.toLowerCase()) ||
+                                 m.name.trim().toLowerCase() === impMat.name.trim().toLowerCase()
+                        );
+                        if (existingIdx !== -1) {
+                            const existingMat = mergedList[existingIdx];
+                            existingMat.name = impMat.name || existingMat.name;
+                            existingMat.unit = impMat.unit || existingMat.unit;
+                            existingMat.openingBalance = roundNum(impMat.openingBalance);
+
+                            const existingTxKeys = new Set(
+                                (existingMat.transactions || []).map(t =>
+                                    `${t.date}|${t.type}|${roundNum(t.qty)}|${t.receiptNo || ''}|${t.machinery || ''}|${t.note || ''}`
+                                )
+                            );
+                            (impMat.transactions || []).forEach(impTx => {
+                                const txKey = `${impTx.date}|${impTx.type}|${roundNum(impTx.qty)}|${impTx.receiptNo || ''}|${impTx.machinery || ''}|${impTx.note || ''}`;
+                                if (!existingTxKeys.has(txKey)) {
+                                    existingMat.transactions.push(impTx);
+                                    existingTxKeys.add(txKey);
+                                }
+                            });
+                        } else {
+                            mergedList.push(impMat);
+                        }
+                    });
+                    state.warehouses[pending.whId] = mergedList;
+                }
+
+                saveWarehouses();
+                closeExcelImportModal();
+                refreshActiveView();
+                showToast(
+                    strategy === 'replace'
+                        ? `تم استبدال بيانات (${wh.name}) من ملف Excel بنجاح`
+                        : `تم دمج واسترجاع بيانات (${wh.name}) من ملف Excel بنجاح`
+                );
             };
 
             window.openMaterialModal = function (materialId = null) {
@@ -3982,15 +4502,10 @@
                     row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
                 );
                 const bom = '\uFEFF';
-                const blob = new Blob([bom + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `warehouse-report-${getTodayIso()}.csv`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                downloadBlobFile(
+                    new Blob([bom + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }),
+                    `warehouse-report-${getTodayIso()}.csv`
+                );
                 showToast('تم تصدير ملف CSV بنجاح');
             };
 
