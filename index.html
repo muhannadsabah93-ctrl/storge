@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1381,6 +1380,9 @@
         <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
         </symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </symbol>
     </svg>
 
     <!-- =====================================================================
@@ -1408,6 +1410,10 @@
                 <span id="cloudSyncBadge" class="status-pill status-ok" title="حالة الاتصال بقاعدة بيانات Firebase">Firebase: جاهز</span>
 
                 <div class="icon-only-group">
+                    <button id="syncCloudBtn" type="button" class="icon-btn" onclick="triggerManualCloudSync()" title="مزامنة فورية مع Firebase Realtime Database">
+                        <svg width="17" height="17"><use href="#i-refresh"/></svg>
+                    </button>
+
                     <div class="notif-wrapper">
                         <button id="bellBtn" type="button" class="icon-btn" onclick="toggleNotifications(event)" title="تنبيهات نفاذ المواد والكميات (3 أو أقل)">
                             <svg id="bellSvg" width="18" height="18"><use href="#i-bell"/></svg>
@@ -1559,7 +1565,7 @@
             <div class="toolbar no-print">
                 <div class="search-box">
                     <svg width="16" height="16"><use href="#i-search"/></svg>
-                    <input id="txSearchInput" type="text" class="input" placeholder="ابحث في الملاحظات أو رقم الوصل أو الآلية أو السعر أو الكمية..." oninput="renderMaterialDetailsView()">
+                    <input id="txSearchInput" type="text" class="input" placeholder="ابحث في الملاحظات أو رقم الوصل أو الآلية أو السائق أو السعر أو الكمية..." oninput="renderMaterialDetailsView()">
                 </div>
                 <select id="txTypeFilter" class="select filter-select" onchange="renderMaterialDetailsView()">
                     <option value="ALL">جميع الحركات</option>
@@ -1579,8 +1585,8 @@
                             <th style="text-align: center;">التاريخ</th>
                             <th style="text-align: center;">نوع الحركة</th>
                             <th style="text-align: center;">الكمية</th>
-                            <th style="text-align: center;">رقم الوصل</th>
-                            <th style="text-align: center;">السعر / الآلية</th>
+                            <th style="text-align: center;">رقم الوصل / الإخراج</th>
+                            <th style="text-align: center;">السعر / الآلية والسائق</th>
                             <th>الملاحظات</th>
                             <th style="text-align: center;">الرصيد التراكمي</th>
                             <th style="text-align: center;" class="no-print">إجراءات</th>
@@ -1889,7 +1895,7 @@
 
                 <div class="grid-2">
                     <div class="field-group">
-                        <label class="field-label" for="txReceiptInput">رقم الوصل</label>
+                        <label id="txReceiptLabel" class="field-label" for="txReceiptInput">رقم الوصل</label>
                         <input id="txReceiptInput" type="text" class="input mono" placeholder="مثال: 1045">
                     </div>
 
@@ -1912,6 +1918,11 @@
                             <button type="button" class="btn btn-secondary" style="padding: 6px 8px; font-size: 12px;" onclick="toggleQuickVehicleInline(false)">✕</button>
                         </div>
                     </div>
+                </div>
+
+                <div id="txDriverFieldGroup" class="field-group hidden">
+                    <label class="field-label" for="txDriverInput">اسم السائق *</label>
+                    <input id="txDriverInput" type="text" class="input" placeholder="أدخل اسم السائق يدوياً...">
                 </div>
 
                 <div class="field-group">
@@ -2216,6 +2227,7 @@
                     ? Math.max(0, roundNum(t.price))
                     : null;
                 const machinery = String(t.machinery ?? t.vehicle ?? '');
+                const driverName = String(t.driverName ?? t.driver ?? '');
                 const note = String(t.note ?? '');
                 return {
                     id: String(t.id || ('tx-' + Math.random().toString(36).slice(2, 9))),
@@ -2225,6 +2237,7 @@
                     receiptNo,
                     price,
                     machinery,
+                    driverName,
                     note
                 };
             }
@@ -2353,6 +2366,18 @@
                 const rawMgr = safeStorageGet(STORAGE_KEYS.MANAGER);
                 state.managerName = rawMgr ? String(rawMgr) : '';
                 syncManagerPrintLabels();
+            }
+
+            function buildCloudPayload() {
+                return {
+                    warehouses: state.warehouses,
+                    audits: state.audits,
+                    staff: state.staff,
+                    managerName: state.managerName,
+                    vehicleCards: state.vehicleCards,
+                    vehiclesList: state.vehicleCards.map(c => c.name),
+                    updatedAt: new Date().toISOString()
+                };
             }
 
             function saveWarehouses() {
@@ -2496,18 +2521,26 @@
                 badge.className = `status-pill ${mode === 'err' ? 'status-out' : (mode === 'warn' ? 'status-low' : 'status-ok')}`;
             }
 
-            function scheduleCloudPush() {
+            function scheduleCloudPush(force = false) {
                 if (typeof window.pushWarehouseDataToFirebase === 'function') {
-                    window.pushWarehouseDataToFirebase({
-                        warehouses: state.warehouses,
-                        audits: state.audits,
-                        staff: state.staff,
-                        managerName: state.managerName,
-                        vehicleCards: state.vehicleCards,
-                        updatedAt: new Date().toISOString()
-                    });
+                    window.pushWarehouseDataToFirebase(buildCloudPayload(), force);
                 }
             }
+
+            window.triggerManualCloudSync = async function () {
+                if (typeof window.fetchWarehouseDataFromFirebase !== 'function' || typeof window.pushWarehouseDataToFirebase !== 'function') {
+                    showToast('وحدة Firebase غير مهيأة بعد، تأكد من الاتصال بالإنترنت', 'warning');
+                    return;
+                }
+                const remote = await window.fetchWarehouseDataFromFirebase();
+                if (remote) {
+                    window.applyRemoteFirebasePayload?.(remote);
+                    showToast('تم جلب وتحديث البيانات من Firebase بنجاح');
+                } else {
+                    await window.pushWarehouseDataToFirebase(buildCloudPayload(), true);
+                    showToast('تمت مزامنة البيانات المحلية إلى Firebase');
+                }
+            };
 
             window.applyRemoteFirebasePayload = function (remoteData) {
                 if (!remoteData || typeof remoteData !== 'object') return;
@@ -2516,18 +2549,23 @@
                 if (remoteData.warehouses && typeof remoteData.warehouses === 'object') {
                     const clean = createEmptyWarehouses();
                     WAREHOUSES.forEach(w => {
-                        if (Array.isArray(remoteData.warehouses[w.id])) {
-                            clean[w.id] = remoteData.warehouses[w.id].map(m => ({
-                                id: String(m.id || ('mat-' + Math.random().toString(36).slice(2, 9))),
-                                name: String(m.name || 'مادة بدون اسم'),
-                                code: String(m.code || ''),
-                                unit: String(m.unit || 'قطعة'),
-                                openingBalance: roundNum(m.openingBalance),
-                                transactions: Array.isArray(m.transactions)
-                                    ? m.transactions.map(normalizeTransaction)
-                                    : []
-                            }));
-                        }
+                        const list = Array.isArray(remoteData.warehouses[w.id])
+                            ? remoteData.warehouses[w.id]
+                            : (remoteData.warehouses[w.id] && typeof remoteData.warehouses[w.id] === 'object'
+                                ? Object.values(remoteData.warehouses[w.id])
+                                : []);
+                        clean[w.id] = list.map(m => ({
+                            id: String(m.id || ('mat-' + Math.random().toString(36).slice(2, 9))),
+                            name: String(m.name || 'مادة بدون اسم'),
+                            code: String(m.code || ''),
+                            unit: String(m.unit || 'قطعة'),
+                            openingBalance: roundNum(m.openingBalance),
+                            transactions: Array.isArray(m.transactions)
+                                ? m.transactions.map(normalizeTransaction)
+                                : (m.transactions && typeof m.transactions === 'object'
+                                    ? Object.values(m.transactions).map(normalizeTransaction)
+                                    : [])
+                        }));
                     });
                     state.warehouses = clean;
                     safeStorageSet(STORAGE_KEYS.WAREHOUSES, JSON.stringify(state.warehouses));
@@ -3274,9 +3312,12 @@
                 const isOut = typeVal === 'OUT';
                 const modeBar = document.getElementById('txModalModeBar');
                 const modeSelect = document.getElementById('txTypeInput');
+                const receiptLabel = document.getElementById('txReceiptLabel');
                 const priceGroup = document.getElementById('txPriceFieldGroup');
                 const machineryGroup = document.getElementById('txMachineryFieldGroup');
                 const machinerySelect = document.getElementById('txMachinerySelect');
+                const driverGroup = document.getElementById('txDriverFieldGroup');
+                const driverInput = document.getElementById('txDriverInput');
                 const submitBtn = document.getElementById('txSubmitBtn');
                 const submitLabel = document.getElementById('txSubmitLabel');
                 const modalTitle = document.getElementById('txModalTitle');
@@ -3288,16 +3329,24 @@
                 modalTitle.style.color = isOut ? '#fda4af' : 'var(--emerald)';
                 modalTitle.textContent = isEditing ? 'تعديل حركة مسجلة' : 'تسجيل حركة جديدة';
 
+                if (receiptLabel) {
+                    receiptLabel.textContent = isOut ? 'رقم الإخراج المخزني' : 'رقم الوصل';
+                }
+
                 if (isOut) {
                     priceGroup.classList.add('hidden');
                     machineryGroup.classList.remove('hidden');
                     machinerySelect.required = true;
+                    driverGroup.classList.remove('hidden');
+                    driverInput.required = true;
                     submitBtn.className = 'btn btn-rose';
                     submitLabel.textContent = isEditing ? 'حفظ التعديلات' : 'حفظ الصرف';
                 } else {
                     toggleQuickVehicleInline(false);
                     machineryGroup.classList.add('hidden');
                     machinerySelect.required = false;
+                    driverGroup.classList.add('hidden');
+                    driverInput.required = false;
                     priceGroup.classList.remove('hidden');
                     submitBtn.className = 'btn btn-emerald';
                     submitLabel.textContent = isEditing ? 'حفظ التعديلات' : 'حفظ الاستلام';
@@ -3333,6 +3382,7 @@
                     document.getElementById('txReceiptInput').value = tx.receiptNo || '';
                     document.getElementById('txPriceInput').value = tx.price !== null ? fmtNum(tx.price) : '';
                     renderMachineryDropdown(tx.machinery || '');
+                    document.getElementById('txDriverInput').value = tx.driverName || '';
                     document.getElementById('txNoteInput').value = tx.note || '';
                     handleTxTypeChange(tx.type);
                 }
@@ -3387,6 +3437,7 @@
                 document.getElementById('txDateInput').value = getTodayIso();
                 document.getElementById('txReceiptInput').value = '';
                 document.getElementById('txPriceInput').value = '';
+                document.getElementById('txDriverInput').value = '';
                 document.getElementById('txNoteInput').value = '';
                 toggleQuickVehicleInline(false);
                 renderMachineryDropdown('');
@@ -3423,6 +3474,7 @@
 
                 let price = null;
                 let machinery = '';
+                let driverName = '';
 
                 if (type === 'IN') {
                     const rawPrice = document.getElementById('txPriceInput').value;
@@ -3431,6 +3483,11 @@
                     machinery = document.getElementById('txMachinerySelect').value.trim();
                     if (!machinery) {
                         showToast('يرجى اختيار الآلية من القائمة المنسدلة', 'error');
+                        return;
+                    }
+                    driverName = document.getElementById('txDriverInput').value.trim();
+                    if (!driverName) {
+                        showToast('يرجى إدخال اسم السائق يدوياً', 'error');
                         return;
                     }
                 }
@@ -3447,6 +3504,7 @@
                     receiptNo,
                     price,
                     machinery,
+                    driverName,
                     note
                 };
 
@@ -3525,9 +3583,10 @@
                         const hitDate = (tx.date || '').toLowerCase().includes(search);
                         const hitReceipt = (tx.receiptNo || '').toLowerCase().includes(search);
                         const hitMachinery = (tx.machinery || '').toLowerCase().includes(search);
+                        const hitDriver = (tx.driverName || '').toLowerCase().includes(search);
                         const hitPrice = tx.price !== null ? fmtNum(tx.price).includes(search) : false;
                         const hitQty = fmtNum(tx.qty).includes(search);
-                        if (!hitNote && !hitDate && !hitReceipt && !hitMachinery && !hitPrice && !hitQty) return false;
+                        if (!hitNote && !hitDate && !hitReceipt && !hitMachinery && !hitDriver && !hitPrice && !hitQty) return false;
                     }
                     return true;
                 });
@@ -3550,8 +3609,11 @@
                     const isOut = tx.type === 'OUT';
                     let priceOrMachHtml = '<span style="color: var(--text-muted);">—</span>';
                     if (isOut) {
-                        priceOrMachHtml = tx.machinery
-                            ? `<span style="color: var(--accent); font-weight: 700;">آلية: ${escapeHtml(tx.machinery)}</span>`
+                        const parts = [];
+                        if (tx.machinery) parts.push(`آلية: ${escapeHtml(tx.machinery)}`);
+                        if (tx.driverName) parts.push(`السائق: ${escapeHtml(tx.driverName)}`);
+                        priceOrMachHtml = parts.length > 0
+                            ? `<span style="color: var(--accent); font-weight: 700;">${parts.join(' • ')}</span>`
                             : '<span style="color: var(--text-muted);">—</span>';
                     } else {
                         priceOrMachHtml = tx.price !== null
@@ -3767,7 +3829,7 @@
 
                 if (type === 'movements') {
                     document.getElementById('printReportTitle').textContent = 'تقرير حركة الاستلام والصرف';
-                    lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'رقم الوصل', 'السعر / الآلية', 'الملاحظات'];
+                    lastExportHeaders = ['المخزن', 'اسم المادة', 'الكود', 'التاريخ', 'نوع الحركة', 'الكمية', 'رقم الوصل / الإخراج', 'السعر / الآلية والسائق', 'الملاحظات'];
                     thead.innerHTML = `
                         <tr>
                             <th>المخزن</th>
@@ -3776,8 +3838,8 @@
                             <th style="text-align: center;">التاريخ</th>
                             <th style="text-align: center;">النوع</th>
                             <th style="text-align: center;">الكمية</th>
-                            <th style="text-align: center;">رقم الوصل</th>
-                            <th style="text-align: center;">السعر / الآلية</th>
+                            <th style="text-align: center;">رقم الوصل / الإخراج</th>
+                            <th style="text-align: center;">السعر / الآلية والسائق</th>
                             <th>الملاحظات</th>
                         </tr>
                     `;
@@ -3796,6 +3858,7 @@
                                     receiptNo: tx.receiptNo || '',
                                     price: tx.price,
                                     machinery: tx.machinery || '',
+                                    driverName: tx.driverName || '',
                                     note: tx.note || ''
                                 });
                             });
@@ -3812,8 +3875,11 @@
                     allTxRows.forEach(r => {
                         const isOut = r.type === 'OUT';
                         const typeText = isOut ? 'صرف' : 'استلام';
+                        const outDetails = [];
+                        if (r.machinery) outDetails.push(`آلية: ${r.machinery}`);
+                        if (r.driverName) outDetails.push(`السائق: ${r.driverName}`);
                         const detailText = isOut
-                            ? (r.machinery ? `آلية: ${r.machinery}` : '—')
+                            ? (outDetails.length > 0 ? outDetails.join(' • ') : '—')
                             : (r.price !== null ? `السعر: ${fmtNum(r.price)}` : '—');
                         lastExportRows.push([r.whName, r.matName, r.code, r.date, typeText, fmtNum(r.qty), r.receiptNo, detailText, r.note]);
 
@@ -4061,6 +4127,7 @@
                                 date: tx.date,
                                 qty: tx.qty,
                                 receiptNo: tx.receiptNo,
+                                driverName: tx.driverName,
                                 note: tx.note
                             });
                         });
@@ -4161,6 +4228,7 @@
                         t.matName.toLowerCase().includes(search) ||
                         t.whName.toLowerCase().includes(search) ||
                         (t.receiptNo || '').toLowerCase().includes(search) ||
+                        (t.driverName || '').toLowerCase().includes(search) ||
                         (t.note || '').toLowerCase().includes(search)
                     );
                 });
@@ -4261,7 +4329,7 @@
                                         <th>المادة المصروفة</th>
                                         <th style="text-align: center;">التاريخ</th>
                                         <th style="text-align: center;">الكمية</th>
-                                        <th style="text-align: center;">رقم الوصل</th>
+                                        <th style="text-align: center;">رقم الإخراج</th>
                                     </tr>
                                 </thead>
                                 <tbody>${rowsHtml}</tbody>
@@ -4311,6 +4379,10 @@
                 window.print();
             };
 
+            window.getInitialWarehouseSnapshot = function () {
+                return buildCloudPayload();
+            };
+
             function bootApp() {
                 loadState();
                 initAuditDateDefaults();
@@ -4352,9 +4424,6 @@
             onValue
         } from "firebase/database";
 
-        // TODO: Add SDKs for Firebase products that you want to use
-        // https://firebase.google.com/docs/web/setup#available-libraries
-
         // Your web app's Firebase configuration
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
@@ -4370,10 +4439,9 @@
 
         // Initialize Firebase
         const app = initializeApp(firebaseConfig);
-        let analytics = null;
         try {
             if (location.protocol !== "file:") {
-                analytics = getAnalytics(app);
+                getAnalytics(app);
             }
         } catch (_analyticsErr) {
             // Analytics optional in restricted environments
@@ -4383,20 +4451,32 @@
         const warehouseRootRef = ref(db, "warehouse_system");
 
         let isApplyingRemote = false;
-        let lastSentJson = "";
+        let lastSentSignature = "";
 
-        window.pushWarehouseDataToFirebase = async function (payload) {
+        function stripVolatileFields(obj) {
+            if (!obj || typeof obj !== "object") return obj;
+            const clone = JSON.parse(JSON.stringify(obj));
+            delete clone.updatedAt;
+            return clone;
+        }
+
+        window.pushWarehouseDataToFirebase = async function (payload, force = false) {
             if (isApplyingRemote) return;
             try {
-                const serialized = JSON.stringify(payload);
-                if (serialized === lastSentJson) return;
+                const signature = JSON.stringify(stripVolatileFields(payload));
+                if (!force && signature === lastSentSignature) return;
                 window.setCloudSyncBadge?.("Firebase: جاري الحفظ...", "warn");
                 await set(warehouseRootRef, payload);
-                lastSentJson = serialized;
+                lastSentSignature = signature;
                 window.setCloudSyncBadge?.("Firebase: متصل", "ok");
             } catch (err) {
                 console.error("خطأ أثناء الحفظ في Firebase Realtime Database:", err);
-                window.setCloudSyncBadge?.("Firebase: خطأ حفظ", "err");
+                const msg = String(err?.message || err || "");
+                if (msg.toLowerCase().includes("permission") || msg.toLowerCase().includes("denied")) {
+                    window.setCloudSyncBadge?.("Firebase: تحقق من القواعد", "err");
+                } else {
+                    window.setCloudSyncBadge?.("Firebase: خطأ حفظ", "err");
+                }
             }
         };
 
@@ -4412,7 +4492,12 @@
                 return null;
             } catch (err) {
                 console.error("خطأ أثناء جلب البيانات من Firebase:", err);
-                window.setCloudSyncBadge?.("Firebase: غير متصل", "err");
+                const msg = String(err?.message || err || "");
+                if (msg.toLowerCase().includes("permission") || msg.toLowerCase().includes("denied")) {
+                    window.setCloudSyncBadge?.("Firebase: تحقق من القواعد", "err");
+                } else {
+                    window.setCloudSyncBadge?.("Firebase: غير متصل", "err");
+                }
                 return null;
             }
         };
@@ -4423,12 +4508,13 @@
                 window.setCloudSyncBadge?.("Firebase: متصل", "ok");
                 if (!snapshot.exists()) return;
                 const val = snapshot.val();
-                const remoteSerialized = JSON.stringify(val);
-                if (remoteSerialized === lastSentJson) return;
+                const remoteSignature = JSON.stringify(stripVolatileFields(val));
+                if (remoteSignature === lastSentSignature) return;
 
                 isApplyingRemote = true;
                 try {
                     window.applyRemoteFirebasePayload?.(val);
+                    lastSentSignature = remoteSignature;
                 } finally {
                     isApplyingRemote = false;
                 }
@@ -4445,14 +4531,14 @@
                 isApplyingRemote = true;
                 try {
                     window.applyRemoteFirebasePayload?.(remote);
+                    lastSentSignature = JSON.stringify(stripVolatileFields(remote));
                 } finally {
                     isApplyingRemote = false;
                 }
+            } else if (typeof window.getInitialWarehouseSnapshot === "function") {
+                await window.pushWarehouseDataToFirebase(window.getInitialWarehouseSnapshot(), true);
             }
         })();
     </script>
 </body>
 </html>
-```[cite: 3, 4]
-
-هل تحتاج إلى تخصيص أو تعديل أي جزء معين في هذا الكود؟
